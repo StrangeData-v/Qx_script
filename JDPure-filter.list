@@ -1,0 +1,32 @@
+# 京东去广告 QX 远程分流资源（Surge-Modules JDPure v17 转制）
+# 圈 X → 引用 → Filter，粘贴本文件 raw 链接即可
+# 来源：Hey-sayiwanna/Surge-Modules；作者禁止转载/二次打包，仅供个人使用
+host, dns.jd.com, reject
+host, httpdns.jdcloud.com, reject
+ip-cidr, 101.124.19.122/32, reject
+ip-cidr, 103.224.222.208/32, reject
+ip-cidr, 106.39.206.21/32, reject
+ip-cidr, 106.39.206.25/32, reject
+ip-cidr, 106.39.206.70/32, reject
+ip6-cidr, 2402:db40:5100:1011::5/128, reject
+host-suffix, jddebug.com, reject
+host-suffix, jzt.jd.com, reject
+host-suffix, img-x.jd.com, reject
+host-suffix, c-nfa.jd.com, reject
+host-suffix, cm.jd.com, reject
+host-suffix, ad.3.cn, reject
+host-suffix, bdsp.x.jd.com, reject
+host-suffix, bdsp-x.jd.com, reject
+host-suffix, dsp-x.jd.com, reject
+host-suffix, jd.c-ptsp.com.cn, reject
+host-suffix, janapi.jd.com, reject
+host-suffix, jd.com, direct
+host-suffix, jddj.com, direct
+host-suffix, 360buyimg.com, direct
+host-suffix, 360buy.com, direct
+host-suffix, 3.cn, direct
+host-suffix, jdpay.com, direct
+host-suffix, 300hu.com, direct
+host-suffix, healthjd.com, direct
+host-suffix, jkcsjd.com, direct
+host-suffix, jingxi.com, direct
