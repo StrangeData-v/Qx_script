@@ -1,0 +1,12 @@
+# 淘宝去广告 QX 远程分流资源（来源：xingjiu29/Taobao，作者 杏九）
+# 圈 X → 引用 → Filter，粘贴本文件 raw 链接即可
+# 注：原模块 6 条拦 QUIC/非 HTTPS 的 AND 规则圈 X 没法按域名转，已略去；如广告还在，考虑 [general] 加 udp_drop_list=443
+host-suffix, tanx.com, reject
+host, adashx.m.taobao.com, reject
+host, h-adashx.ut.taobao.com, reject
+host, adashbc.ut.taobao.com, reject
+host, adashxgc.ut.taobao.com, reject
+host, mtl.alibaba-inc.com, reject
+host, atoken.m.taobao.com, direct
+host, ossgw.alicdn.com, direct
+host, hudong.alicdn.com, direct
