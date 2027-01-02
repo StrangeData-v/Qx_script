@@ -1,0 +1,34 @@
+{
+  "id": "com.iosjs.wifiname",
+  "name": "名字 · Wi-Fi",
+  "version": "3.1",
+  "author": "iosjs",
+  "description": "把状态栏 Wi-Fi 图标换成你自己写的文字或符号，支持纯文字、emoji+文字、纯符号、带括号等格式。",
+  "section": "01 状态栏与灵动岛",
+  "iconData": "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",
+  "prefs": [
+    {
+      "kind": "note",
+      "title": "✏️ 在下面输入想显示的文字"
+    },
+    {
+      "key": "wifiname",
+      "title": "显示文字",
+      "kind": "text",
+      "default": ""
+    },
+    {
+      "kind": "note",
+      "title": "格式示例：WiFi / 📶 WiFi / 📶 / [WiFi]"
+    },
+    {
+      "kind": "note",
+      "title": "留空 = 不修改。改完划掉 jinsb 重新注入生效。"
+    },
+    {
+      "kind": "note",
+      "title": "— iosjs源 · 作者 iosjs"
+    }
+  ],
+  "script": "// WiFiName 3.1：文字标签直接挂在 Wi-Fi 图标视图上，关裁剪\nfunction wanted() { const t = pref(\"wifiname\"); return t ? String(t) : \"\"; }\nlet label = null;\nfunction apply() {\n  const t = wanted();\n  const vs = views(\"STUIStatusBarImageView\");\n  if (!vs.length) return;\n  const sorted = vs.slice().sort((a, b) => a.frame()[0] - b.frame()[0]);\n  const wifi = sorted[sorted.length - 1];\n  try {\n    if (!t) { wifi.setAlpha_(1); if (label) label.setHidden_(true); return; }\n    wifi.setAlpha_(0);\n    whenGone(wifi, \"setAlpha:\", 1);\n    let s = wifi;\n    for (let i = 0; i < 4 && s; i++) { try { s.setClipsToBounds_(false); } catch (e) {} s = s.superview(); }\n    const f = wifi.frame();\n    if (!label) {\n      label = cls(\"UILabel\").alloc().initWithFrame_([-64, 0, 80, f[3]]);\n      label.setTextAlignment_(2);\n      wifi.addSubview_(label);\n    }\n    label.setFrame_([-64, 0, 80, f[3]]);\n    label.setFont_(cls(\"UIFont\").systemFontOfSize_weight_(13, 0.4));\n    label.setText_(t);\n    label.setTextColor_(cls(\"UIColor\").whiteColor());\n    label.setHidden_(false);\n  } catch (e) { log(\"[WiFiName] error \" + e); }\n}\napply();\nonPrefs(apply);\nevery(3, apply);\n"
+}
