@@ -1,0 +1,130 @@
+{
+  "id": "com.jzmxl.badgewords",
+  "name": "角标文字化 · BadgeWords",
+  "version": "1.0-zh1",
+  "author": "jzmxl · 007over汉化",
+  "description": "把红色数字角标换成文字：图标下方名称变成「3 封邮件」这类说法，可按 App 自定义量词。",
+  "section": "03 主屏幕",
+  "prefs": [
+    {
+      "key": "style",
+      "title": "样式",
+      "kind": "choice",
+      "default": "胶囊",
+      "options": [
+        "胶囊",
+        "彩色文字",
+        "纯文字"
+      ]
+    },
+    {
+      "key": "colour",
+      "title": "颜色",
+      "kind": "choice",
+      "default": "跟随图标",
+      "options": [
+        "跟随图标",
+        "红色",
+        "橙色",
+        "黄色",
+        "绿色",
+        "青色",
+        "蓝色",
+        "紫色",
+        "粉色",
+        "白色",
+        "黑色",
+        "自定义颜色代码"
+      ]
+    },
+    {
+      "key": "colourCode",
+      "title": "自定义颜色代码",
+      "kind": "text",
+      "default": "#FF3B30"
+    },
+    {
+      "key": "textColour",
+      "title": "胶囊上的文字颜色",
+      "kind": "choice",
+      "default": "自动",
+      "options": [
+        "自动",
+        "红色",
+        "橙色",
+        "黄色",
+        "绿色",
+        "青色",
+        "蓝色",
+        "紫色",
+        "粉色",
+        "白色",
+        "黑色",
+        "自定义文字颜色代码"
+      ]
+    },
+    {
+      "key": "textCode",
+      "title": "自定义文字颜色代码",
+      "kind": "text",
+      "default": "#FFFFFF"
+    },
+    {
+      "key": "word",
+      "title": "通用量词",
+      "kind": "text",
+      "default": "条通知"
+    },
+    {
+      "key": "own",
+      "title": "单个 App 的量词",
+      "kind": "text",
+      "default": ""
+    },
+    {
+      "kind": "note",
+      "title": "例如：Mail = 封信；WhatsApp = 条聊天；Shop = {n} 件新品。英文量词会自动变复数；不对时可写两个：Post = delivery/deliveries。"
+    },
+    {
+      "key": "builtin",
+      "title": "常用 App 使用贴合量词",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "capital",
+      "title": "首字母大写（英文）",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "badges",
+      "title": "红色角标",
+      "kind": "choice",
+      "default": "显示文字处隐藏",
+      "options": [
+        "显示文字处隐藏",
+        "全部隐藏",
+        "保留"
+      ]
+    },
+    {
+      "key": "quiet",
+      "title": "无新通知时隐藏名称",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "key": "dock",
+      "title": "Dock 中也显示文字",
+      "kind": "switch",
+      "default": false
+    },
+    {
+      "kind": "note",
+      "title": "关闭时，Dock 中的 App 保留红色角标。"
+    }
+  ],
+  "script": "// BadgeWords - the name under an icon turns into \"3 emails\", and the red badge goes. An idea of GoodGes, written anew.\n//\n// The words are a label of our own inside SpringBoard's label view, whose own content is hidden meanwhile. So iOS\n// moves, fades and hides them together with the name, and nothing of the icon or of the layout is changed.\nconst TAG = 741002;                                      // marks our label, also one that an earlier run left behind\nlet on = true;\n\n// ---- words ----\nconst WORDS = {\n  \"com.apple.MobileSMS\": \"条短信\", \"com.apple.mobilemail\": \"封邮件\", \"com.apple.mobilephone\": \"个未接来电\", \"com.apple.facetime\": \"个未接来电\",\n  \"com.apple.mobilecal\": \"个日程\", \"com.apple.reminders\": \"条提醒\", \"com.apple.AppStore\": \"个更新\", \"com.apple.Preferences\": \"项提醒\",\n  \"net.whatsapp.WhatsApp\": \"条消息\", \"net.whatsapp.WhatsAppSMB\": \"条消息\", \"ph.telegra.Telegraph\": \"条消息\", \"com.facebook.Messenger\": \"条消息\",\n  \"org.whispersystems.signal\": \"条消息\", \"com.hammerandchisel.discord\": \"条消息\", \"com.tinyspeck.chatlyio\": \"条消息\", \"com.toyopagroup.picaboo\": \"条快照\",\n  \"com.google.Gmail\": \"封邮件\", \"com.microsoft.Office.Outlook\": \"封邮件\", \"com.yahoo.Aerogram\": \"封邮件\",\n};\nfunction plural(word) {\n  if (/[\\u4e00-\\u9fff]/.test(word)) return word;\n  if (/[^aeiou]y$/i.test(word)) return word.slice(0, -1) + \"ies\";\n  return word + (/(s|x|z|ch|sh)$/i.test(word) ? \"es\" : \"s\");\n}\nlet own = {};\nfunction readOwn() {\n  own = {};\n  for (const part of String(pref(\"own\") || \"\").split(/[;\\n]/)) {\n    const at = part.indexOf(\"=\");\n    if (at > 0 && part.slice(at + 1).trim()) own[part.slice(0, at).trim().toLowerCase()] = part.slice(at + 1).trim();\n  }\n}\n// What is written under an icon with this badge; null: its name.\nfunction wordsFor(icon, badge) {\n  if (badge === null || badge === undefined || badge === \"\" || badge === 0 || badge === \"0\") return null;\n  const id = String(icon.uniqueIdentifier() || \"\"), name = String(icon.displayName() || \"\").trim();\n  let word = own[name.toLowerCase()] || own[id.toLowerCase()] || (pref(\"builtin\") && WORDS[id]) || String(pref(\"word\") || \"\").trim() || \"条通知\";\n  const text = String(badge).trim(), n = Number(text.replace(/[^0-9]/g, \"\")), counted = /^[0-9.,\\s]+$/.test(text);\n  let words;\n  if (word.includes(\"{n}\")) words = word.replace(/\\{n\\}/g, text);\n  else {\n    const [one, many] = word.split(\"/\").map(s => s.trim());\n    words = counted ? text + \" \" + (n === 1 ? one : many || plural(one)) : text;      // a badge can be a text too (\"!\", \"NEW\")\n  }\n  return pref(\"capital\") ? words.replace(/[a-z\\u00e0-\\u00ff]/i, c => c.toUpperCase()) : words;\n}\n\n// ---- colours, as [red, green, blue] from 0 to 1 ----\nconst NAMED = { \"红色\": \"#FF3B30\", \"橙色\": \"#FF9500\", \"黄色\": \"#FFCC00\", \"绿色\": \"#34C759\", \"青色\": \"#30B0C7\", \"蓝色\": \"#007AFF\", \"紫色\": \"#AF52DE\", \"粉色\": \"#FF2D55\", \"白色\": \"#FFFFFF\", \"黑色\": \"#000000\", Red: \"#FF3B30\", Orange: \"#FF9500\", Yellow: \"#FFCC00\", Green: \"#34C759\", Teal: \"#30B0C7\", Blue: \"#007AFF\", Purple: \"#AF52DE\", Pink: \"#FF2D55\", White: \"#FFFFFF\", Black: \"#000000\" };\nfunction hex(code) {\n  let h = String(code || \"\").trim().replace(/^#/, \"\");\n  if (/^[0-9a-f]{3}$/i.test(h)) h = h.replace(/./g, \"$&$&\");\n  return /^[0-9a-f]{6}$/i.test(h) ? [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255) : null;\n}\nfunction shade(hue, saturation, lightness) {             // HSL\n  const a = saturation * Math.min(lightness, 1 - lightness);\n  return [0, 8, 4].map(n => { const k = (n + hue * 12) % 12; return lightness - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)); });\n}\nconst light = c => { const [r, g, b] = c.map(v => v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };\nconst readable = c => light(c) > 0.3 ? [0, 0, 0] : [1, 1, 1];\nconst ui = c => cls(\"UIColor\").colorWithRed_green_blue_alpha_(c[0], c[1], c[2], 1);\n\nconst parts = colour => { const c = cls(\"CIColor\").alloc().initWithColor_(colour); return [c.red(), c.green(), c.blue()]; };\nconst spread = c => Math.max(...c) - Math.min(...c);\nfunction hueFrom(c) {\n  const max = Math.max(...c), d = spread(c), [r, g, b] = c;\n  return ((max === r ? (g - b) / d + 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4) % 6) / 6;\n}\nconst hues = {};                                         // icon -> its hue, -1 for a grey one\nfunction hueOf(view, icon) {\n  const key = String(icon.uniqueIdentifier());\n  if (key in hues) return hues[key];\n  try {\n    // the size that is on the screen: iOS has that image already\n    const image = icon.iconImageWithInfo_(view.iconImageInfo()) || icon.iconImageWithInfo_([60, 60, 2, 13]);\n    if (!image) return -1;                               // not kept: the image may not have been there yet\n    const average = image.respondsToSelector_(\"pui_averageColor\") ? image.pui_averageColor() : null;\n    let colour = average ? parts(average) : null;\n    if ((!colour || spread(colour) < 0.08) && image.respondsToSelector_(\"_lp_dominantColors\")) {\n      // a white icon with a red heart: on average nearly grey, so the first strong one of its main colours counts\n      const main = (image._lp_dominantColors() || []).map(parts).find(c => spread(c) > 0.3);\n      if (main) colour = main;\n    }\n    if (!colour) return -1;\n    return hues[key] = spread(colour) < 0.03 ? -1 : hueFrom(colour);\n  } catch (e) { log(\"no colour for\", key, String(e)); return hues[key] = -1; }\n}\n// { fill, text }; fill is null for a look without a pill\nfunction coloursFor(view, icon) {\n  const style = pref(\"style\"), choice = pref(\"colour\");\n  const fixed = (choice === \"My colour code\" || choice === \"自定义颜色代码\") ? hex(pref(\"colourCode\")) : NAMED[choice] ? hex(NAMED[choice]) : null;\n  const settings = view.legibilitySettings(), darkText = !!settings && settings.style() === 2;      // iOS writes dark names on this wallpaper\n  if (style === \"Plain text\") return { fill: null, text: darkText ? [0, 0, 0] : [1, 1, 1] };\n  const hue = fixed ? 0 : hueOf(view, icon), s = hue < 0 ? 0 : 1;\n  if (style === \"Coloured text\") return { fill: null, text: fixed || shade(Math.max(hue, 0), 0.85 * s, darkText ? 0.3 : 0.8) };\n  const picked = pref(\"textColour\"), text = (picked === \"My text code\" || picked === \"自定义文字颜色代码\") ? hex(pref(\"textCode\")) : NAMED[picked] ? hex(NAMED[picked]) : null;\n  if (fixed) return { fill: fixed, text: text || readable(fixed) };\n  return { fill: shade(Math.max(hue, 0), 0.75 * s, 0.82), text: text || shade(Math.max(hue, 0), 0.8 * s, 0.15) };\n}\n\n// ---- the label ----\nconst DOCK = TAG + 1;                                    // in the dock there is no name: our label hangs on the icon itself\nfunction ourLabel(host, tag) {\n  const old = host.viewWithTag_(tag);\n  if (old) return old;\n  const label = cls(\"UILabel\").alloc().initWithFrame_([0, 0, 10, 10]);\n  label.setTag_(tag);\n  label.setTextAlignment_(1);\n  label.setOpaque_(false);\n  label.setUserInteractionEnabled_(false);\n  label.setAutoresizingMask_(45);                        // stays in the middle when iOS gives the name another size\n  label.layer().setMasksToBounds_(true);\n  host.addSubview_(label);\n  return label;\n}\nfunction hideOurs(host, tag) { const old = host.viewWithTag_(tag); if (old && !old.isHidden()) old.setHidden_(true); }\nfunction showContent(holder, show) {                     // the name that iOS drew\n  for (const v of holder.subviews()) if (v.tag() !== TAG) {\n    if (v.isHidden() === show) v.setHidden_(!show);\n    if (!show) whenGone(v, \"setHidden:\", 0);\n  }\n}\n// A page or folder that is just being shown has label views without a size yet: then iOS is asked where the name will be,\n// and it is checked again a moment later.\nfunction centre(view, host, label, tag) {\n  const icons = view.iconImageSize()[0];\n  let to = [icons / 2, icons + 3 + label.bounds()[3] / 2];\n  if (tag !== DOCK) {\n    let box = host.bounds().slice(2);\n    if (!(box[0] > 1)) { box = view._frameForLabel().slice(2); later.set(String(view.hash()), view); if (later.size === 1) after(0.2, recheck); }\n    if (box[0] > 1) to = [box[0] / 2, box[1] / 2];\n  }\n  const at = label.center();\n  if (Math.abs(at[0] - to[0]) > 0.3 || Math.abs(at[1] - to[1]) > 0.3) label.setCenter_(to);\n}\nconst later = new Map();\nfunction recheck() { const all = [...later.values()]; later.clear(); for (const view of all) dress(view); }\nfunction write(view, icon, host, tag, words) {\n  const label = ourLabel(host, tag), { fill, text } = coloursFor(view, icon), icons = view.iconImageSize()[0];\n  let font = view.displayedLabelFont() || cls(\"UIFont\").systemFontOfSize_weight_(12, 0.23);      // none in the dock; medium\n  if (tag === DOCK && font.pointSize() > 12) font = font.fontWithSize_(12);      // what fits between icon and glass\n  label.setFont_(font);\n  label.setText_(words);\n  const pad = fill ? 14 : 0, room = icons + 30 - pad;\n  let size = label.sizeThatFits_([1000, 40]);\n  const h = Math.ceil(size[1]) + (fill ? 3 : 0);\n  if (size[0] > room) {                                  // too long: smaller, and below 8.5 points iOS cuts it\n    label.setFont_(font.fontWithSize_(Math.max(8.5, Math.floor(font.pointSize() * room / size[0] * 10) / 10)));\n    size = label.sizeThatFits_([1000, 40]);\n  }\n  label.setTextColor_(ui(text));\n  label.setBackgroundColor_(fill ? ui(fill) : cls(\"UIColor\").clearColor());\n  label.setShadowColor_(fill ? null : cls(\"UIColor\").colorWithWhite_alpha_(light(text) > 0.3 ? 0 : 1, 0.45));\n  label.setShadowOffset_([0, 0.5]);\n  label.setBounds_([0, 0, Math.min(Math.ceil(size[0]), room) + pad, h]);\n  centre(view, host, label, tag);\n  label.layer().setCornerRadius_(fill ? h / 2 : 0);\n  if (label.isHidden()) label.setHidden_(false);\n  whenGone(label, \"setHidden:\", 1);\n}\n\nconst HOME = /Root|Dock|Folder/;\nconst touched = new Map();                               // icon views we changed -> { view, sign }; also those on pages that are not shown\nlet edition = 0;                                         // goes up with every change of a setting\nlet busy = false;\nfunction dress(view, all) {\n  if (busy) return;\n  busy = true;\n  try {\n    const icon = view.icon(), key = String(view.hash()), before = touched.get(key);\n    const badge = on && icon ? icon.badgeNumberOrString() : null, quiet = on && !!pref(\"quiet\");\n    if ((badge === null || badge === undefined) && !before && !quiet && !all) return;         // most icons, most of the time\n    let words = icon && on ? wordsFor(icon, badge) : null;\n    const place = words !== null || quiet || all ? String(view.location()) : \"\", dock = /Dock/.test(place);\n    if (dock && !pref(\"dock\")) words = null;\n    const holder = dock ? null : view.labelView(), host = dock ? view : holder, tag = dock ? DOCK : TAG;\n    const shown = words !== null && !!host, still = quiet && !shown && HOME.test(place);      // still: no name either\n    const sign = shown ? [edition, tag, words, icon.uniqueIdentifier(), (pref(\"style\") === \"Pill\" || pref(\"style\") === \"胶囊\") ? \"\" : view.legibilitySettings().style()].join(\"|\") : \"\";\n    const now = shown && before && before.sign === sign ? host.viewWithTag_(tag) : null;\n    if (shown) { if (now && !now.isHidden()) centre(view, host, now, tag); else write(view, icon, host, tag, words); }\n    if (holder) { if (!shown) hideOurs(holder, TAG); showContent(holder, !shown && !still); }\n    if (!(shown && dock) && (all || before)) hideOurs(view, DOCK);\n\n    const red = view.accessoryView();\n    if (red && red.respondsToSelector_(\"isIconBadgeView\") && red.isIconBadgeView()) {\n      const how = pref(\"badges\"), hide = on && ((how === \"Hide all\" || how === \"全部隐藏\") || ((how !== \"Keep\" && how !== \"保留\") && shown));\n      if (red.isHidden() !== hide) red.setHidden_(hide);\n      if (hide) whenGone(red, \"setHidden:\", 0);\n    }\n    if (shown || still || (on && (pref(\"badges\") === \"Hide all\" || pref(\"badges\") === \"全部隐藏\"))) touched.set(key, { view, sign }); else touched.delete(key);\n  } finally { busy = false; }\n}\n\nfunction dressAll() {\n  edition++; readOwn();\n  const seen = new Set();\n  for (const view of views(\"SBIconView\")) { seen.add(String(view.hash())); dress(view, true); }\n  for (const [key, { view }] of [...touched]) if (!seen.has(key)) dress(view, true);\n}\n\n// iOS made or changed a name; iOS made, changed or removed a badge.\nhook(\"SBIconView\", \"_updateLabelAnimated:\", (self, orig, animated) => { orig(animated); dress(self); });\nhook(\"SBIconView\", \"_updateAccessoryViewAnimated:\", (self, orig, animated) => { orig(animated); dress(self); });\n\ndressAll();\nonPrefs(dressAll);\nonSwitch(now => { on = now; dressAll(); });\n",
+  "iconData": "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"
+}

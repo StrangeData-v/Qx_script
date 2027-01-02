@@ -1,0 +1,31 @@
+{
+  "id": "com.port.iconround",
+  "name": "图标圆角自定义 · IconRound",
+  "version": "1.2-zh1",
+  "author": "port · 007over汉化",
+  "description": "自定义主屏幕图标圆角半径，0 为直角方形。（同类「图标形状/圆角」7 选 1，勿同时启用）",
+  "section": "03 主屏幕",
+  "prefs": [
+    {
+      "key": "enabled",
+      "title": "启用",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "radius",
+      "title": "圆角半径",
+      "kind": "slider",
+      "default": 14,
+      "min": 0,
+      "max": 60,
+      "step": 1
+    },
+    {
+      "kind": "note",
+      "title": "原生圆角矩形约为 14。0 = 直角，数值越高越圆/越接近圆形。每隔几秒重新圆角化新图标。"
+    }
+  ],
+  "script": "// IconRound (v1.1) — custom home-screen icon corner radius.\n//\n// v1.0 hooked -[SBIconView iconImageCornerRadius] and ran JS on every call. That method is on\n// SpringBoard's HOT main-thread layout path, so per-call JS marshalling froze the main thread\n// ([PUMP] main: no answer within 30000 ms) and SpringBoard watchdog-resprang on \"go home\".\n//\n// v1.1 installs NO hooks. It just sets the corner radius on the icon image layers directly, on a\n// timer and on pref/switch changes — the same safe pattern as ClearDock/NoPageDots. All work runs\n// on the tweak thread; nothing runs inside a SpringBoard main-thread method.\n\nlet active = true;\n\nfunction apply() {\n  if (!(active && !!pref(\"enabled\"))) return;   // disabled: stop forcing (respring restores stock)\n  const r = Number(pref(\"radius\"));\n  if (!(r >= 0)) return;\n  for (const v of views(\"SBIconImageView\")) {\n    try {\n      const layer = v.layer();\n      layer.setCornerCurve_(\"continuous\");\n      layer.setMasksToBounds_(true);\n      layer.setCornerRadius_(r);\n    } catch (e) {}\n  }\n}\n\napply();\nonPrefs(apply);\nonSwitch(state => { active = state; apply(); });\nevery(60, apply);  // v1.2: each run walks every view in SpringBoard (thousands of calls); every 2 s was far too often\n",
+  "iconData": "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"
+}
