@@ -1,0 +1,170 @@
+{
+  "id": "com.abs571.fanhuadate",
+  "name": "锁屏时钟 · 繁华日期",
+  "version": "2.0.0-zh1",
+  "author": "Muse · 007over汉化",
+  "description": "锁屏三行日期：大时钟（小时红色、带秒）、月/日 星期 农历 距离春节天数、城市 天气 气温（↓最低 ↑最高）电池。农历纯 JS 计算（1900–2049），天气走 open-meteo（免 key，需填拼音/英文城市名）。2.0 新增状态栏两行时钟（上时间、下日期，格式/字号/字重可调）；开启状态栏时钟时须关掉内置 2nd，勿同时启用。（同类「锁屏时钟」17 选 1，勿同时启用）",
+  "section": "02 锁屏与通知",
+  "prefs": [
+    {
+      "default": "江都区",
+      "key": "city",
+      "kind": "text",
+      "title": "城市（显示用）"
+    },
+    {
+      "default": "Yangzhou",
+      "key": "weatherCity",
+      "kind": "text",
+      "title": "天气城市（拼音/英文，如 Yangzhou）"
+    },
+    {
+      "default": true,
+      "key": "showWeather",
+      "kind": "switch",
+      "title": "显示天气和电池那行"
+    },
+    {
+      "default": true,
+      "key": "showSeconds",
+      "kind": "switch",
+      "title": "时钟显示秒"
+    },
+    {
+      "default": false,
+      "key": "inclusive",
+      "kind": "switch",
+      "title": "倒计时含今天（和截图一样）"
+    },
+    {
+      "kind": "note",
+      "title": "截图里 1 月 1 日写的是距离春节 37 天，那是把今天也算进去了。标准算法是 36 天（春节 2027 年 2 月 6 日）。打开上面这个开关就和截图一样显示 37 天，春节当天仍显示“今天春节”。"
+    },
+    {
+      "default": "居中",
+      "key": "align",
+      "kind": "choice",
+      "options": [
+        "左对齐",
+        "居中",
+        "右对齐"
+      ],
+      "title": "对齐"
+    },
+    {
+      "default": 64,
+      "key": "timeSize",
+      "kind": "slider",
+      "max": 110,
+      "min": 40,
+      "step": 1,
+      "title": "时钟字号"
+    },
+    {
+      "default": 20,
+      "key": "textSize",
+      "kind": "slider",
+      "max": 34,
+      "min": 12,
+      "step": 1,
+      "title": "日期和天气字号"
+    },
+    {
+      "default": 0,
+      "key": "top",
+      "kind": "slider",
+      "max": 200,
+      "min": -40,
+      "step": 1,
+      "title": "顶部间距"
+    },
+    {
+      "default": 24,
+      "key": "side",
+      "kind": "slider",
+      "max": 80,
+      "min": 0,
+      "step": 1,
+      "title": "左右边距"
+    },
+    {
+      "default": 100,
+      "key": "opacity",
+      "kind": "slider",
+      "max": 100,
+      "min": 10,
+      "step": 1,
+      "title": "不透明度"
+    },
+    {
+      "default": "FFFFFF",
+      "key": "color",
+      "kind": "text",
+      "title": "文字颜色（#RRGGBB）"
+    },
+    {
+      "default": "FF3B30",
+      "key": "hourColor",
+      "kind": "text",
+      "title": "小时颜色（#RRGGBB，截图里是红色）"
+    },
+    {
+      "kind": "note",
+      "title": "天气每 30 分钟更新一次。open-meteo 查不到中文地名，所以天气城市要填拼音/英文（已默认 Yangzhou，显示还是江都区）。电池功率 iOS 没有公开接口，取不到，所以第三行只显示电池百分比，不显示 -13.5W 这种功率。"
+    },
+    {
+      "default": true,
+      "key": "sbClock",
+      "kind": "switch",
+      "title": "状态栏时钟"
+    },
+    {
+      "default": "HH:mm",
+      "key": "sbTimeFormat",
+      "kind": "text",
+      "title": "时间格式"
+    },
+    {
+      "default": "yyyy/MM/dd E",
+      "key": "sbDateFormat",
+      "kind": "text",
+      "title": "日期格式"
+    },
+    {
+      "default": 16,
+      "key": "sbTimeSize",
+      "kind": "slider",
+      "max": 28,
+      "min": 8,
+      "step": 1,
+      "title": "时间字号"
+    },
+    {
+      "default": 12,
+      "key": "sbDateSize",
+      "kind": "slider",
+      "max": 20,
+      "min": 6,
+      "step": 1,
+      "title": "日期字号"
+    },
+    {
+      "default": "粗体",
+      "key": "sbTimeWeight",
+      "kind": "choice",
+      "options": [
+        "常规",
+        "中等",
+        "半粗体",
+        "粗体"
+      ],
+      "title": "时间字重"
+    },
+    {
+      "kind": "note",
+      "title": "状态栏两行时钟是从内置 2nd 移植过来的：上面时间、下面日期，只调字体，不加颜色。开着它就要先在插件列表里关掉内置的 2nd，两个同时开会打架。时间格式用 Unicode 日期模式，如 HH:mm、h:mm a；日期格式如 yyyy/MM/dd E。"
+    }
+  ],
+  "script": "// 汉化：choice 中文新值映射回原值，旧值直通（双值兼容）\ntry{var __zhO=pref;pref=function(k){var v=__zhO.apply(null,arguments);var m={\"align\": {\"左对齐\": \"Left\", \"居中\": \"Center\", \"右对齐\": \"Right\"}};return (m[k]&&m[k][v]!==undefined)?m[k][v]:v;};}catch(e){}\n// 繁华日期 - 锁屏日期显示，照着截图做的三行：\n//   19:26:29            小时红色，其余白色，带秒\n//   01/01 周五 冬月廿四 距离春节36天\n//   江都区 多云 -4℃ ↓-4℃ ↑0℃ 电池 33%\n// 做法和 Lunajin 一样：SBFLockScreenDateView 里的系统时钟藏起来，\n// 换上自己的三行，跟着锁屏一起走。农历用纯 JS 表算（1900-2049，\n// 已核对：2027-01-01 是冬月廿四，2026 年春节 2 月 17 日、2025 年\n// 1 月 29 日都对得上；2027 年春节 2 月 6 日周六）。天气走\n// open-meteo（Atria Lite 同款做法，不用 key）：先按城市名查经纬度，\n// 再取当前气温、天气代码和当日最低/最高。电池功率 iOS 没有公开\n// 接口，取不到，所以第三行只有电池百分比，没有 -13.5W。\n// 2.0.0：状态栏两行时钟也并进来了（从内置 2nd 移植）：状态栏只剩\n// 一行短时间的地方改成两行，上面时间、下面日期。只设字体\n// （NSDateFormatter + UIFont），不加任何颜色——颜色用状态栏自己\n// 的默认样式。用它就要先关掉内置的 2nd，两个同时开会打架。\n//\n// ---- pure JS below: date / lunar / weather-code, no ObjC here ----\n// (cut here in tests: everything above this line is testable in node)\nconst LUNAR_INFO = [0x04bd8, 0x04ae0, 0x0a570, 0x054d5, 0x0d260, 0x0d950, 0x16554, 0x056a0, 0x09ad0, 0x055d2, 0x04ae0, 0x0a5b6, 0x0a4d0, 0x0d250, 0x1d255, 0x0b540, 0x0d6a0, 0x0ada2, 0x095b0, 0x14977, 0x04970, 0x0a4b0, 0x0b4b5, 0x06a50, 0x06d40, 0x1ab54, 0x02b60, 0x09570, 0x052f2, 0x04970, 0x06566, 0x0d4a0, 0x0ea50, 0x06e95, 0x05ad0, 0x02b60, 0x186e3, 0x092e0, 0x1c8d7, 0x0c950, 0x0d4a0, 0x1d8a6, 0x0b550, 0x056a0, 0x1a5b4, 0x025d0, 0x092d0, 0x0d2b2, 0x0a950, 0x0b557, 0x06ca0, 0x0b550, 0x15355, 0x04da0, 0x0a5d0, 0x14573, 0x052d0, 0x0a9a8, 0x0e950, 0x06aa0, 0x0aea6, 0x0ab50, 0x04b60, 0x0aae4, 0x0a570, 0x05260, 0x0f263, 0x0d950, 0x05b57, 0x056a0, 0x096d0, 0x04dd5, 0x04ad0, 0x0a4d0, 0x0d4d4, 0x0d250, 0x0d558, 0x0b540, 0x0b5a0, 0x195a6, 0x095b0, 0x049b0, 0x0a974, 0x0a4b0, 0x0b27a, 0x06a50, 0x06d40, 0x0af46, 0x0ab60, 0x09570, 0x04af5, 0x04970, 0x064b0, 0x074a3, 0x0ea50, 0x06b58, 0x055c0, 0x0ab60, 0x096d5, 0x092e0, 0x0c960, 0x0d954, 0x0d4a0, 0x0da50, 0x07552, 0x056a0, 0x0abb7, 0x025d0, 0x092d0, 0x0cab5, 0x0a950, 0x0b4a0, 0x0baa4, 0x0ad50, 0x055d9, 0x04ba0, 0x0a5b0, 0x15176, 0x052b0, 0x0a930, 0x07954, 0x06aa0, 0x0ad50, 0x05b52, 0x04b60, 0x0a6e6, 0x0a4e0, 0x0d260, 0x0ea65, 0x0d530, 0x05aa0, 0x076a3, 0x096d0, 0x04bd7, 0x04ad0, 0x0a4d0, 0x1d0b6, 0x0d250, 0x0d520, 0x0dd45, 0x0b5a0, 0x056d0, 0x055b2, 0x049b0, 0x0a577, 0x0a4b0, 0x0aa50, 0x1b255, 0x06d20, 0x0ada0];\nconst LUNAR_MONTHS = [\"正月\", \"二月\", \"三月\", \"四月\", \"五月\", \"六月\", \"七月\", \"八月\", \"九月\", \"十月\", \"冬月\", \"腊月\"];\nconst LUNAR_DAYS = [\"初一\", \"初二\", \"初三\", \"初四\", \"初五\", \"初六\", \"初七\", \"初八\", \"初九\", \"初十\", \"十一\", \"十二\", \"十三\", \"十四\", \"十五\", \"十六\", \"十七\", \"十八\", \"十九\", \"二十\", \"廿一\", \"廿二\", \"廿三\", \"廿四\", \"廿五\", \"廿六\", \"廿七\", \"廿八\", \"廿九\", \"三十\"];\nconst WEEKDAYS = [\"日\", \"一\", \"二\", \"三\", \"四\", \"五\", \"六\"];\nconst pad2 = n => (n < 10 ? \"0\" : \"\") + n;\nconst atMidnight = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());\nconst daysBetween = (a, b) => Math.round((atMidnight(b) - atMidnight(a)) / 86400000);\n\nfunction lunarLeapMonth(y) { return LUNAR_INFO[y - 1900] & 0xf; }\nfunction lunarLeapDays(y) { const m = lunarLeapMonth(y); return m ? (LUNAR_INFO[y - 1900] & 0x10000 ? 30 : 29) : 0; }\nfunction lunarMonthDays(y, m) { return LUNAR_INFO[y - 1900] & (0x10000 >> m) ? 30 : 29; }\nfunction lunarYearDays(y) {\n  let s = 348;\n  for (let i = 0x8000; i > 0x8; i >>= 1) if (LUNAR_INFO[y - 1900] & i) s += 1;\n  return s + lunarLeapDays(y);\n}\n// Gregorian date -> { y, m, leap } ; null outside 1900-2049\nfunction lunarOf(date) {\n  const y0 = date.getFullYear();\n  if (y0 < 1900 || y0 > 2049) return null;\n  let offset = daysBetween(new Date(1900, 0, 31), date), y = 1900;\n  while (offset >= lunarYearDays(y)) { offset -= lunarYearDays(y); y += 1; }\n  const leap = lunarLeapMonth(y);\n  // months in order: the regular month, then its leap month right after it\n  for (let m = 1; m <= 12; m++) {\n    for (const isLeap of [false, true]) {\n      if (isLeap && m !== leap) continue;\n      const dm = isLeap ? lunarLeapDays(y) : lunarMonthDays(y, m);\n      if (offset < dm) return { y, m, d: offset + 1, leap: isLeap };\n      offset -= dm;\n    }\n  }\n  return { y, m: 12, d: offset + 1, leap: false };\n}\nfunction lunarText(date) {\n  const l = lunarOf(date);\n  if (!l) return \"\";\n  return (l.leap ? \"闰\" : \"\") + LUNAR_MONTHS[l.m - 1] + LUNAR_DAYS[l.d - 1];\n}\n// Next Spring Festival (lunar 1/1) on or after today; cached per day.\nlet cnyCache = null;\nfunction nextCNY(today) {\n  const key = today.getFullYear() + \"-\" + (today.getMonth() + 1) + \"-\" + today.getDate();\n  if (cnyCache && cnyCache.key === key) return cnyCache.date;\n  let found = null;\n  for (let i = 0; i < 400; i++) {\n    const d = new Date(atMidnight(today).getTime() + i * 86400000);\n    const l = lunarOf(d);\n    if (l && l.m === 1 && l.d === 1) { found = d; break; }\n  }\n  cnyCache = { key, date: found };\n  return found;\n}\nfunction countdownText(today, inclusive) {\n  const cny = nextCNY(today);\n  if (!cny) return \"\";\n  const diff = daysBetween(today, cny);\n  if (diff === 0) return \"今天春节\";\n  return \"距离春节\" + (diff + (inclusive ? 1 : 0)) + \"天\";\n}\nfunction dateLineText(now, inclusive) {\n  const lunar = lunarText(now);\n  const count = countdownText(now, inclusive);\n  return pad2(now.getMonth() + 1) + \"/\" + pad2(now.getDate()) + \" 周\" + WEEKDAYS[now.getDay()] +\n    (lunar ? \" \" + lunar : \"\") + (count ? \" \" + count : \"\");\n}\nfunction timeParts(now, showSeconds) {\n  const hh = pad2(now.getHours()), mm = pad2(now.getMinutes());\n  return { hour: hh, rest: \":\" + mm + (showSeconds ? \":\" + pad2(now.getSeconds()) : \"\") };\n}\n// WMO weather code -> Chinese name\nfunction weatherName(code) {\n  if (code === 0) return \"晴\";\n  if (code === 1 || code === 2) return \"多云\";\n  if (code === 3) return \"阴\";\n  if (code === 45 || code === 48) return \"雾\";\n  if (code >= 51 && code <= 57) return \"毛毛雨\";\n  if (code === 66 || code === 67) return \"冻雨\";\n  if (code >= 61 && code <= 65) return \"雨\";\n  if (code >= 80 && code <= 82) return \"阵雨\";\n  if (code >= 71 && code <= 77) return \"雪\";\n  if (code === 85 || code === 86) return \"阵雪\";\n  if (code >= 95) return \"雷阵雨\";\n  return \"多云\";\n}\nfunction weatherLineText(city, sky, batteryText) {\n  const parts = [];\n  if (sky) parts.push(city + \" \" + sky.name + \" \" + Math.round(sky.temp) + \"℃ ↓\" + Math.round(sky.low) + \"℃ ↑\" + Math.round(sky.high) + \"℃\");\n  else if (city) parts.push(city);\n  if (batteryText) parts.push(batteryText);\n  return parts.join(\" \");\n}\n// ---- jinsb below: ObjC / SpringBoard only from here ----\nconst HOST = \"SBFLockScreenDateView\", BOX = 0xF0A001;\nlet on = true, shown = \"\", said = \"\";\nconst say = line => { if (line !== said) log(line); said = line; };\nfunction colorOf(hex, alpha) {\n  const hex6 = String(hex || \"\").replace(/[^0-9a-f]/gi, \"\"), n = hex6.length === 6 ? parseInt(hex6, 16) : 0xffffff;\n  return cls(\"UIColor\").call(\"colorWithRed:green:blue:alpha:\", (n >> 16) / 255, (n >> 8 & 255) / 255, (n & 255) / 255, alpha);\n}\nfunction batteryText() {\n  try {\n    const d = cls(\"UIDevice\").currentDevice();\n    if (!d.isBatteryMonitoringEnabled()) d.setBatteryMonitoringEnabled_(true);\n    const level = Math.round(d.batteryLevel() * 100);\n    if (level < 0) return \"\";\n    return \"电池 \" + level + \"%\" + (d.batteryState() === 2 ? \" 充电中\" : \"\");\n  } catch (e) { return \"\"; }\n}\n\n// ---------------- weather (open-meteo, Atria Lite 同款做法) ----------------\nconst SITE = \"open-meteo.com/v1/\", KEEP = 1800, RETRY = 120;\nlet place = null, sky = null, loading = null, tried = null, queue = null;\nconst seconds = () => Date.now() / 1000;\nfunction load(url, done) {\n  const text = cls(\"NSString\");\n  if (!text.respondsToSelector_(\"stringWithContentsOfURL:\")) { say(\"weather: this iOS cannot load it\"); return; }\n  if (!queue) queue = cls(\"NSOperationQueue\").alloc().init();\n  const job = cls(\"NSInvocationOperation\").alloc().call(\"initWithTarget:selector:object:\", text, \"stringWithContentsOfURL:\", cls(\"NSURL\").call(\"URLWithString:\", url));\n  const mine = loading = { since: seconds() };\n  queue.addOperation_(job);\n  const look = () => {\n    if (loading !== mine) return;\n    if (!job.isFinished()) { after(1, look); return; }\n    loading = null;\n    try { const page = job.result(); if (!page) throw \"no answer\"; done(JSON.parse(String(page))); }\n    catch (e) { say(\"weather: \" + e); }\n  };\n  after(1, look);\n}\nfunction forecast(city) {\n  load(\"https://api.\" + SITE + \"forecast?current=temperature_2m,weather_code&daily=temperature_2m_min,temperature_2m_max&timezone=auto&latitude=\" + place.lat + \"&longitude=\" + place.lon, page => {\n    if (!page.current || !page.daily) return;\n    sky = { city, name: weatherName(page.current.weather_code), temp: page.current.temperature_2m, low: page.daily.temperature_2m_min[0], high: page.daily.temperature_2m_max[0], at: seconds() };\n    log(\"weather\", city, sky.name, sky.temp);\n    renderAll();\n  });\n  if (loading) loading.city = city;\n}\nfunction askWeather() {\n  // 查经纬度要用拼音/英文：open-meteo 查不到“江都区”这种中文地名（实测无结果），Yangzhou 能查到\n  const city = on && pref(\"showWeather\") ? String(pref(\"weatherCity\") || \"\").trim() : \"\";\n  if (!city) { loading = null; return; }\n  const known = sky && sky.city === city, busy = loading && loading.city === city && seconds() - loading.since < 60;\n  const due = known && seconds() - sky.at < KEEP ? false : !tried || tried.city !== city || seconds() - tried.at > RETRY;\n  if (due && !busy) {\n    tried = { city, at: seconds() };\n    if (place && place.city === city) forecast(city);\n    else load(\"https://geocoding-api.\" + SITE + \"search?count=1&format=json&name=\" + encodeURIComponent(city), found => {\n      const hit = found.results && found.results[0];\n      if (!hit) { say(\"weather: no city called \" + city); return; }\n      place = { city, lat: hit.latitude.toFixed(2), lon: hit.longitude.toFixed(2) };\n      forecast(city);\n    });\n    if (loading) loading.city = city;\n  }\n}\nfunction freshSky() {\n  const city = String(pref(\"weatherCity\") || \"\").trim();\n  return sky && sky.city === city && seconds() - sky.at < 3 * KEEP ? sky : null;\n}\n\n// ---------------- the three lines ----------------\nfunction texts() {\n  const now = new Date(), showSeconds = !!pref(\"showSeconds\");\n  const t = timeParts(now, showSeconds);\n  return {\n    hour: t.hour, rest: t.rest,\n    date: dateLineText(now, !!pref(\"inclusive\")),\n    weather: pref(\"showWeather\") ? weatherLineText(String(pref(\"city\") || \"\").trim(), freshSky(), batteryText()) : \"\",\n  };\n}\nfunction makeBox(host) {\n  const box = cls(\"UIView\").alloc().init();\n  box.setTag_(BOX);\n  box.setUserInteractionEnabled_(false);\n  const row = cls(\"UIView\").alloc().init();\n  row.setTag_(BOX + 1);\n  box.addSubview_(row);\n  [BOX + 2, BOX + 3].forEach(tag => {\n    const label = cls(\"UILabel\").alloc().init();\n    label.setTag_(tag);\n    row.addSubview_(label);\n  });\n  [BOX + 4, BOX + 5].forEach(tag => {\n    const label = cls(\"UILabel\").alloc().init();\n    label.setTag_(tag);\n    label.setAdjustsFontSizeToFitWidth_(true);\n    box.addSubview_(label);\n  });\n  whenGone(box, \"removeFromSuperview\", 0);\n  host.addSubview_(box);\n  return box;\n}\nlet inset = 0;\nfunction safeTop(host) {\n  const window = host.window(), top = window ? window.safeAreaInsets()[0] : 0;\n  if (top >= 20) inset = top;\n  return inset || (Math.max(device.width, device.height) >= 812 ? 59 : 20);\n}\nfunction layout(host, box) {\n  const mine = host.bounds(), around = host.superview(), outer = around ? around.bounds() : mine;\n  const full = outer[2] > mine[2], width = full ? outer[2] : mine[2], left = full ? outer[0] - host.frame()[0] : 0;\n  const side = Number(pref(\"side\")), w = Math.max(80, width - 2 * side);\n  const y = Math.max(0, safeTop(host) + 20 - host.frame()[1]);\n  const frame = [left + side, y + Number(pref(\"top\")), w, 400];\n  if (!box.frame().some((v, i) => Math.abs(v - frame[i]) > 0.5)) return false;\n  box.setFrame_(frame);\n  return true;\n}\nfunction digitFont(size, weight) {\n  try { return cls(\"UIFont\").call(\"monospacedDigitSystemFontOfSize:weight:\", size, weight); }\n  catch (e) { return cls(\"UIFont\").call(\"systemFontOfSize:weight:\", size, weight); }\n}\nfunction fill(box, t) {\n  const align = { Left: 0, Center: 1, Right: 2 }[pref(\"align\")] || 0, alpha = Number(pref(\"opacity\")) / 100;\n  const width = box.bounds()[2];\n  const timeSize = Number(pref(\"timeSize\")), textSize = Number(pref(\"textSize\"));\n  const timeH = Math.ceil(timeSize * 1.15), lineH = Math.ceil(textSize * 1.35);\n  // time row: hour in red, rest in white; sized with sizeToFit, then centered/left/right as one row\n  const row = box.viewWithTag_(BOX + 1), hour = box.viewWithTag_(BOX + 2), rest = box.viewWithTag_(BOX + 3);\n  hour.setText_(t.hour); rest.setText_(t.rest);\n  hour.setFont_(digitFont(timeSize, 0.4)); rest.setFont_(digitFont(timeSize, 0.4));\n  hour.setTextColor_(colorOf(pref(\"hourColor\"), alpha)); rest.setTextColor_(colorOf(pref(\"color\"), alpha));\n  hour.call(\"sizeToFit\"); rest.call(\"sizeToFit\");\n  const hw = hour.bounds()[2] || timeSize * 1.2, rw = rest.bounds()[2] || timeSize * 3;\n  const total = hw + rw, x0 = align === 1 ? (width - total) / 2 : align === 2 ? width - total : 0;\n  row.setFrame_([x0, 0, total, timeH]);\n  hour.setFrame_([0, 0, hw, timeH]); rest.setFrame_([hw, 0, rw, timeH]);\n  let y = timeH + 4;\n  [[BOX + 4, t.date], [BOX + 5, t.weather]].forEach(([tag, text]) => {\n    const label = box.viewWithTag_(tag), h = text ? lineH : 0;\n    label.setText_(text);\n    label.setFont_(cls(\"UIFont\").call(\"systemFontOfSize:weight:\", textSize, 0.3));\n    label.setTextColor_(colorOf(pref(\"color\"), alpha * 0.85));\n    label.setTextAlignment_(align);\n    label.setFrame_([0, y, width, h]);\n    y += h + 2;\n  });\n}\nfunction hideSystem(host, hidden) {\n  for (const part of host.subviews()) {\n    if (part.tag() === BOX) continue;\n    if (hidden) whenGone(part, \"setHidden:\", 0);\n    if (part.isHidden() !== hidden) part.setHidden_(hidden);\n  }\n}\nfunction render(host, t) {\n  const box = host.viewWithTag_(BOX) || makeBox(host);\n  hideSystem(host, true);\n  layout(host, box);\n  box.setAlpha_(host.timeAlpha());\n  fill(box, t);\n}\nfunction renderAll() {\n  const t = texts();\n  shown = JSON.stringify(t);\n  for (const host of views(HOST)) render(host, t);\n}\nfunction restore() {\n  for (const host of views(HOST)) {\n    const box = host.viewWithTag_(BOX);\n    if (box) box.removeFromSuperview();\n    hideSystem(host, false);\n  }\n}\nlet busy = false;\nhook(HOST, \"layoutSubviews\", (host, orig) => {\n  orig();\n  if (busy) return;\n  busy = true;\n  try {\n    const box = host.viewWithTag_(BOX);\n    if (box) { hideSystem(host, true); if (layout(host, box)) fill(box, JSON.parse(shown)); }\n    else renderAll();\n  } finally { busy = false; }\n});\nhook(HOST, \"_updateLabelAlpha\", (host, orig) => {\n  orig();\n  const box = host.viewWithTag_(BOX);\n  if (box) box.setAlpha_(host.timeAlpha());\n});\n// ---------------- status bar clock (ported from built-in 2nd) ----------------\n// Two lines in the status bar: time on top, date below. Font only — no color\n// attributes at all (2nd never had a color setting); the status bar keeps\n// its own default colors. Turn off the built-in 2nd before using this one.\nconst SB_VIEW = \"STUIStatusBarStringView\";\nconst SB_WEIGHTS = { \"常规\": 0, \"中等\": 0.23, \"半粗体\": 0.3, \"粗体\": 0.4 };\n// The short time as the status bar writes it: \"17:48\", \"5:48 PM\", \"17.48\",\n// with seconds when another tool added them (\"7.40.55 PM\"). Nothing else\n// may be in the text, so a speed (\"1.25 MB/s\") is not taken for a clock.\nconst SB_CLOCK_RE = /^[\\p{L}.\\p{Z}]{0,8}\\p{Nd}{1,2}[:.]\\p{Nd}{2}([:.]\\p{Nd}{2})?[\\p{L}.\\p{Z}]{0,8}$/u;\nconst sbIsClock = text => typeof text === \"string\" && text.length >= 4 && text.length <= 20 && SB_CLOCK_RE.test(text);\nconst sbOn = () => on && pref(\"sbClock\") !== false;\nlet sbViews = [], sbShown = \"\", sbTheirs = \"\", sbStyle = null, sbWasOn = sbOn();\nfunction sbSize(key, other) { const n = Number(pref(key)); return n >= 4 ? n : other; }\nfunction sbBuild() {\n  const timeFmt = cls(\"NSDateFormatter\").alloc().init();\n  timeFmt.setDateFormat_(String(pref(\"sbTimeFormat\") || \"HH:mm\"));\n  const dateFmt = cls(\"NSDateFormatter\").alloc().init();\n  dateFmt.setLocale_(cls(\"NSLocale\").autoupdatingCurrentLocale());\n  dateFmt.setDateFormat_(String(pref(\"sbDateFormat\") || \"yyyy/MM/dd E\"));\n  const now = cls(\"NSDate\").date(), weight = SB_WEIGHTS[pref(\"sbTimeWeight\")];\n  const both = cls(\"NSMutableAttributedString\").alloc().init();\n  const line = (text, size, w) => cls(\"NSAttributedString\").alloc().initWithString_attributes_(text, { NSFont: cls(\"UIFont\").call(\"systemFontOfSize:weight:\", size, w) });\n  both.appendAttributedString_(line(timeFmt.stringFromDate_(now), sbSize(\"sbTimeSize\", 16), weight === undefined ? 0.4 : weight));\n  both.appendAttributedString_(cls(\"NSAttributedString\").alloc().initWithString_(\"\\n\"));\n  both.appendAttributedString_(line(dateFmt.stringFromDate_(now), sbSize(\"sbDateSize\", 12), 0));\n  return both;\n}\nfunction sbPrune() {\n  sbViews = sbViews.filter(v => { try { return !!(v.window() || v.superview()); } catch (e) { return false; } });\n}\nfunction sbSame(a, b) { try { return a.hash() === b.hash(); } catch (e) { return false; } }\nfunction sbTrack(view) {\n  sbPrune();\n  if (!sbViews.some(v => sbSame(v, view))) sbViews.push(view);\n}\nfunction sbShow(view, text) {\n  view.setTextAlignment_(1); view.setNumberOfLines_(2); view.setAttributedText_(text || sbBuild());\n  sbTrack(view);\n}\nfunction sbAdopt() {\n  if (!sbOn()) return;\n  for (const view of views(SB_VIEW)) {\n    let text = null; try { text = view.text(); } catch (e) {}\n    if (sbIsClock(text)) { sbTheirs = text; sbShow(view); }\n  }\n}\nfunction sbTick(force) {\n  if (!sbOn()) return;\n  const text = sbBuild(), plain = text.string();\n  if (!force && plain === sbShown) return;\n  sbShown = plain;\n  sbPrune();\n  for (const view of sbViews) sbShow(view, text);\n}\nfunction sbRestore() {\n  sbPrune();\n  for (const view of sbViews) {\n    try {\n      view.setNumberOfLines_(1);\n      view.setText_(sbTheirs);\n      if (sbStyle) view.applyStyleAttributes_(sbStyle);\n    } catch (e) {}\n  }\n  sbViews = [];\n}\nfunction sbPrefsChanged() {\n  const now = sbOn();\n  if (now && !sbWasOn) { sbWasOn = true; sbAdopt(); sbTick(true); }\n  else if (!now && sbWasOn) { sbWasOn = false; sbRestore(); }\n  else if (now) sbTick(true);\n}\n// The style would give both lines the status bar's large font.\nif (!hook(SB_VIEW, \"applyStyleAttributes:\", (self, orig, attributes) => {\n  if (!sbOn()) { orig(); return; }\n  let text = null; try { text = self.text(); } catch (e) {}\n  if (!sbViews.some(v => sbSame(v, self)) && !sbIsClock(text) && !(text && text.includes(\"\\n\"))) orig();\n  else if (attributes) sbStyle = attributes;\n})) log(\"fanhua sb: no applyStyleAttributes:\");\nif (!hook(SB_VIEW, \"setText:\", (self, orig, text) => {\n  if (sbOn() && sbIsClock(text)) { sbTheirs = text; sbShow(self); } else orig();\n})) log(\"fanhua sb: no setText:\");\nif (!hook(SB_VIEW, \"setAttributedText:\", (self, orig, text) => {\n  let plain = null; try { plain = text ? text.string() : null; } catch (e) {}\n  if (sbOn() && sbIsClock(plain)) { sbTheirs = plain; sbShow(self); } else orig();\n})) log(\"fanhua sb: no setAttributedText:\");\nif (!hook(SB_VIEW, \"didMoveToWindow\", (self, orig) => {\n  orig();\n  if (sbOn() && self.window() && self.numberOfLines() === 2) self.setAttributedText_(sbBuild());\n})) log(\"fanhua sb: no didMoveToWindow\");\n\nrenderAll();\naskWeather();\nsbAdopt(); sbTick(true);\nonPrefs(() => { said = \"\"; renderAll(); askWeather(); sbPrefsChanged(); });\nonSwitch(state => { on = state; if (on) { renderAll(); askWeather(); if (sbOn()) { sbAdopt(); sbTick(true); } } else { restore(); sbRestore(); } });\nevery(1, () => { if (!on) return; if (JSON.stringify(texts()) !== shown) renderAll(); if (sbOn()) sbTick(false); });\nevery(60, () => { if (on) askWeather(); });\nlog(\"fanhua date, clocks found:\", views(HOST).length, \"sb clocks:\", sbViews.length);\n",
+  "iconData": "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"
+}

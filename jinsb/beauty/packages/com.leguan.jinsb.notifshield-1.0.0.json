@@ -1,0 +1,75 @@
+{
+ "id": "com.leguan.jinsb.notifshield",
+ "name": "通知降噪与锁屏隐私盾 · NotifShield",
+ "version": "1.0.0",
+ "author": "樂樂觀",
+ "description": "纯本地按关键词/App 静音营销通知，并在锁屏时自动隐藏指定 App 或验证码/资金类敏感通知预览。支持「仅记录日志」试运行，零联网。",
+ "section": "02 锁屏与通知",
+ "prefs": [
+  {
+   "key": "enableFilter",
+   "title": "开启营销通知拦截",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "dryRun",
+   "title": "试运行模式（仅写日志，不真拦截）",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "blockKeywords",
+   "title": "拦截关键词（逗号分隔）",
+   "kind": "text",
+   "default": "广告,优惠券,满减,限时,抽奖,秒杀,推广,活动,直播,签到,特惠,立减,领券"
+  },
+  {
+   "key": "blockApps",
+   "title": "直接静音的 App Bundle ID（逗号分隔）",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "whitelistApps",
+   "title": "白名单 App（永远放行，逗号分隔）",
+   "kind": "text",
+   "default": "com.apple.MobileSMS,com.apple.mobilephone,com.apple.mobiletimer"
+  },
+  {
+   "key": "enablePrivacy",
+   "title": "开启锁屏敏感预览遮罩",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "privacyApps",
+   "title": "锁屏遮罩 App Bundle ID（逗号分隔）",
+   "kind": "text",
+   "default": "com.tencent.xin,com.alipay.iphoneclient,com.apple.MobileSMS"
+  },
+  {
+   "key": "privacyKeywords",
+   "title": "锁屏遮罩关键词（逗号分隔）",
+   "kind": "text",
+   "default": "验证码,校验码,动态码,余额,转账,付款,扣款,收款,密码,账单"
+  },
+  {
+   "key": "privacyMaskText",
+   "title": "遮罩替换文案",
+   "kind": "text",
+   "default": "已隐藏敏感预览 · 解锁后查看"
+  },
+  {
+   "key": "maskTitleToo",
+   "title": "同时遮罩通知标题",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "kind": "note",
+   "title": "说明：仅在主线程拦截通知列表/锁屏视图，不会影响闹钟、来电和白名单 App。修改设置后即时生效；打开 jinsb 日志页搜 [NotifShield] 可查看命中记录。"
+  }
+ ],
+ "script": "// NotifShield for jinsb (iOS 27)\n// 1. Keyword / Bundle ID notification noise filter\n// 2. Lock-screen sensitive preview privacy shield\n// Pure local Objective-C hooks, zero network, safe respondsToSelector guards.\n\nconst TAG = \"[NotifShield]\";\nlet on = true;\nlet hooked = 0;\nlet blockedCount = 0;\nlet maskedCount = 0;\n\nfunction has(obj, sel) {\n  try { return !!obj && !!obj.call(\"respondsToSelector:\", sel); } catch (e) { return false; }\n}\n\nfunction safeCall(obj, sel, ...args) {\n  try {\n    if (!has(obj, sel)) return null;\n    return obj.call(sel, ...args);\n  } catch (e) {\n    return null;\n  }\n}\n\nfunction safeStr(v) {\n  if (v === null || v === undefined) return \"\";\n  try { return String(v); } catch (e) { return \"\"; }\n}\n\nfunction parseList(key) {\n  const raw = safeStr(pref(key) || \"\");\n  return raw\n    .split(/[,，\\n;；]/)\n    .map(s => s.trim().toLowerCase())\n    .filter(Boolean);\n}\n\nfunction isLocked() {\n  try {\n    const k = cls(\"SBLockScreenManager\");\n    if (!k) return false;\n    const mgr = k.sharedInstance();\n    if (!mgr) return false;\n    if (has(mgr, \"isUILocked\")) return !!mgr.isUILocked();\n    if (has(mgr, \"isLockScreenActive\")) return !!mgr.isLockScreenActive();\n    return false;\n  } catch (e) {\n    return false;\n  }\n}\n\nfunction extractInfo(req) {\n  if (!req) return { bundleId: \"\", title: \"\", subtitle: \"\", message: \"\", content: null };\n  let bundleId = safeStr(safeCall(req, \"sectionIdentifier\"));\n  let content = safeCall(req, \"content\");\n  if (!bundleId) {\n    const bulletin = safeCall(req, \"bulletin\");\n    if (bulletin) bundleId = safeStr(safeCall(bulletin, \"sectionID\"));\n  }\n  const title = content ? safeStr(safeCall(content, \"title\")) : \"\";\n  const subtitle = content ? safeStr(safeCall(content, \"subtitle\")) : \"\";\n  const message = content ? safeStr(safeCall(content, \"message\")) : \"\";\n  return { bundleId, title, subtitle, message, content };\n}\n\nfunction shouldBlock(info) {\n  if (!pref(\"enableFilter\")) return null;\n  const bid = info.bundleId.toLowerCase();\n  const whitelist = parseList(\"whitelistApps\");\n  if (bid && whitelist.some(w => bid === w || bid.includes(w))) return null;\n\n  const blockApps = parseList(\"blockApps\");\n  if (bid && blockApps.some(b => bid === b || bid.includes(b))) {\n    return `App静音(${info.bundleId})`;\n  }\n\n  const keywords = parseList(\"blockKeywords\");\n  if (keywords.length) {\n    const text = (info.title + \" \" + info.subtitle + \" \" + info.message).toLowerCase();\n    for (const kw of keywords) {\n      if (text.includes(kw)) return `关键词「${kw}」`;\n    }\n  }\n  return null;\n}\n\nfunction shouldMask(info) {\n  if (!pref(\"enablePrivacy\")) return null;\n  if (!isLocked()) return null;\n\n  const bid = info.bundleId.toLowerCase();\n  const privacyApps = parseList(\"privacyApps\");\n  if (bid && privacyApps.some(a => bid === a || bid.includes(a))) {\n    return `敏感App(${info.bundleId})`;\n  }\n\n  const keywords = parseList(\"privacyKeywords\");\n  if (keywords.length) {\n    const text = (info.title + \" \" + info.subtitle + \" \" + info.message).toLowerCase();\n    for (const kw of keywords) {\n      if (text.includes(kw)) return `敏感词「${kw}」`;\n    }\n  }\n  return null;\n}\n\nfunction applyMask(info) {\n  const maskText = safeStr(pref(\"privacyMaskText\") || \"已隐藏敏感预览 · 解锁后查看\");\n  const c = info.content;\n  if (!c) return false;\n  let changed = false;\n  if (has(c, \"setMessage:\")) {\n    safeCall(c, \"setMessage:\", maskText);\n    changed = true;\n  }\n  if (pref(\"maskTitleToo\") && has(c, \"setTitle:\")) {\n    safeCall(c, \"setTitle:\", \"隐私通知\");\n    changed = true;\n  }\n  if (has(c, \"setSubtitle:\") && info.subtitle) {\n    safeCall(c, \"setSubtitle:\", \"\");\n  }\n  return changed;\n}\n\nfunction handleRequest(req, orig, ...args) {\n  if (!on || !req) return orig();\n  let info;\n  try {\n    info = extractInfo(req);\n  } catch (e) {\n    return orig();\n  }\n\n  // 1. Noise / promo spam filter\n  const blockReason = shouldBlock(info);\n  if (blockReason) {\n    blockedCount++;\n    if (pref(\"dryRun\")) {\n      log(TAG, `[试运行·拟拦截 #${blockedCount}]`, blockReason, \"|\", info.bundleId, \"|\", info.title, \"-\", info.message.slice(0, 40));\n    } else {\n      log(TAG, `[已拦截 #${blockedCount}]`, blockReason, \"|\", info.bundleId, \"|\", info.title);\n      return true;\n    }\n  }\n\n  // 2. Lock-screen sensitive preview shield\n  const maskReason = shouldMask(info);\n  if (maskReason) {\n    maskedCount++;\n    if (pref(\"dryRun\")) {\n      log(TAG, `[试运行·拟遮罩 #${maskedCount}]`, maskReason, \"|\", info.bundleId);\n    } else {\n      const ok = applyMask(info);\n      log(TAG, `[已锁屏遮罩 #${maskedCount}]`, ok ? \"ok\" : \"readonly-content\", maskReason, \"|\", info.bundleId);\n    }\n  }\n\n  return orig();\n}\n\nfunction tryHook(className, sel) {\n  const k = cls(className);\n  if (!k) return false;\n  const ok = hook(className, sel, (self, orig, req, ...rest) => handleRequest(req, orig, req, ...rest));\n  if (ok) {\n    hooked++;\n    log(TAG, \"已挂载\", className, sel);\n  }\n  return ok;\n}\n\n// Primary iOS 13–27 notification list hooks\nconst targets = [\n  [\"NCNotificationStructuredListViewController\", \"insertNotificationRequest:\"],\n  [\"NCNotificationCombinedListViewController\", \"insertNotificationRequest:forCoalescedNotification:\"],\n  [\"NCNotificationMasterList\", \"insertNotificationRequest:\"],\n];\n\nfor (const [c, s] of targets) {\n  tryHook(c, s);\n}\n\n// Fallback / extra privacy protection on lock screen notification cell view\ntry {\n  if (cls(\"NCNotificationShortLookView\")) {\n    const ok = hook(\"NCNotificationShortLookView\", \"setPrimaryText:\", (self, orig, text) => {\n      if (!on || !pref(\"enablePrivacy\") || !isLocked()) return orig();\n      if (pref(\"maskTitleToo\")) {\n        const s = safeStr(text).toLowerCase();\n        const kws = parseList(\"privacyKeywords\");\n        if (kws.some(kw => s.includes(kw))) {\n          return orig(\"隐私通知\");\n        }\n      }\n      return orig();\n    });\n    if (ok) { hooked++; log(TAG, \"已挂载 NCNotificationShortLookView setPrimaryText:\"); }\n  }\n} catch (e) {}\n\ntry {\n  if (cls(\"NCNotificationShortLookView\")) {\n    const ok = hook(\"NCNotificationShortLookView\", \"setSecondaryText:\", (self, orig, text) => {\n      if (!on || !pref(\"enablePrivacy\") || !isLocked()) return orig();\n      const s = safeStr(text).toLowerCase();\n      const kws = parseList(\"privacyKeywords\");\n      if (kws.length && kws.some(kw => s.includes(kw))) {\n        const maskText = safeStr(pref(\"privacyMaskText\") || \"已隐藏敏感预览 · 解锁后查看\");\n        if (!pref(\"dryRun\")) return orig(maskText);\n      }\n      return orig();\n    });\n    if (ok) { hooked++; log(TAG, \"已挂载 NCNotificationShortLookView setSecondaryText:\"); }\n  }\n} catch (e) {}\n\nlog(TAG, `启动完成，共挂载 ${hooked} 个钩子`);\n\nonSwitch(enabled => {\n  on = !!enabled;\n  log(TAG, on ? \"已启用\" : \"已暂停\");\n});\n\nonPrefs(() => {\n  log(TAG, \"设置已更新 · 拦截:\", !!pref(\"enableFilter\"), \"隐私盾:\", !!pref(\"enablePrivacy\"), \"试运行:\", !!pref(\"dryRun\"));\n});\n"
+}
