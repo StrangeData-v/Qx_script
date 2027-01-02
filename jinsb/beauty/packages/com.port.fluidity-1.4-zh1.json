@@ -1,0 +1,46 @@
+{
+  "id": "com.port.fluidity",
+  "name": "动画速度调节 · Fluidity",
+  "version": "1.4-zh1",
+  "author": "ported from RomashkaTea · 007over汉化",
+  "description": "实时调节 SpringBoard 打开/关闭 App 的动画速度，1.00 为原版。（同类「动画速度」5 选 1，勿同时启用）",
+  "section": "10 外观动画",
+  "prefs": [
+    {
+      "key": "enabled",
+      "title": "启用",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "key": "openSpeed",
+      "title": "打开速度",
+      "kind": "slider",
+      "default": 0.7,
+      "min": 0.15,
+      "max": 3.0,
+      "step": 0.05
+    },
+    {
+      "key": "closeSpeed",
+      "title": "关闭速度",
+      "kind": "slider",
+      "default": 0.7,
+      "min": 0.15,
+      "max": 3.0,
+      "step": 0.05
+    },
+    {
+      "key": "syncHome",
+      "title": "同步主屏幕与壁纸",
+      "kind": "switch",
+      "default": true
+    },
+    {
+      "kind": "note",
+      "title": "1.00 = 原生。更低 = 更慢/更顺滑，更高 = 更快。实时生效，无需注销。"
+    }
+  ],
+  "script": "// Fluidity (jinsb port) — scales SpringBoard's app open/close animation spring \"response\".\n// Ported from Fluidity by RomashkaTea (GPL-3.0). jinsb already runs inside SpringBoard, so this\n// needs NONE of Fluidity's kernel R/W or RemoteCall machinery (that exists only to reach\n// SpringBoard from outside): it mutates [SBAppSwitcherDomain rootSettings].animationSettings in place.\n//\n// Mechanism: each named sub-setting has a spring \".response\" (period). response_new = stock / speed.\n//   speed > 1  -> smaller response -> faster/snappier\n//   speed < 1  -> larger response  -> slower/smoother\n// Baseline (stock) response per key is captured once, so repeated applies stay absolute.\n\nconst OPEN = [\n  \"homeGestureCenterRowZoomUpSettings\", \"homeGestureEdgeRowZoomUpSettings\", \"zoomUpSettings\",\n  \"genieFullScreenCenterRowZoomUpSettings\", \"genieFullScreenEdgeRowZoomUpSettings\",\n  \"genieWindowedZoomUpSettings\", \"centerZoomSettings\", \"launchAppFromSwitcherSettings\", \"iconFadeInSettings\",\n];\nconst CLOSE = [\n  \"homeGestureBottomRowZoomDownLayoutSettings\", \"homeGestureBottomRowZoomDownPositionSettings\", \"homeGestureBottomRowZoomDownScaleSettings\",\n  \"homeGestureTopRowZoomDownLayoutSettings\", \"homeGestureTopRowZoomDownPositionSettings\", \"homeGestureTopRowZoomDownScaleSettings\",\n  \"homeGestureSmallWidgetZoomDownLayoutSettings\", \"homeGestureSmallWidgetZoomDownPositionSettings\", \"homeGestureSmallWidgetZoomDownScaleSettings\",\n  \"homeGestureMediumWidgetZoomDownLayoutSettings\", \"homeGestureMediumWidgetZoomDownPositionSettings\", \"homeGestureMediumWidgetZoomDownScaleSettings\",\n  \"homeGestureLargeWidgetZoomDownLayoutSettings\", \"homeGestureLargeWidgetZoomDownPositionSettings\", \"homeGestureLargeWidgetZoomDownScaleSettings\",\n  \"iconZoomDownSettings\", \"switcherToHomeSettings\", \"switcherZoomDownIconFadeOutSettings\",\n];\nconst HOME = [\n  \"homeScreenScaleSettings\", \"homeScreenOpacitySettings\", \"wallpaperScaleSettings\", \"floatingDockIconFadeSettings\",\n];\n\nfunction clamp(x) { x = Number(x); if (!(x > 0)) return 1.0; if (x < 0.15) return 0.15; if (x > 3.0) return 3.0; return x; }\n\nconst baseline = {};   // \"key.response\" -> stock response value\n\nfunction animSettings() {\n  const dom = cls(\"SBAppSwitcherDomain\");\n  if (!dom) { log(\"no SBAppSwitcherDomain class\"); return null; }\n  const root = dom.rootSettings();\n  if (!root) { log(\"rootSettings nil\"); return null; }\n  const a = root.valueForKey_(\"animationSettings\");\n  if (!a) { log(\"animationSettings nil\"); return null; }\n  return a;\n}\n\nfunction scaleGroup(anim, keys, speed) {\n  for (const key of keys) {\n    const kp = key + \".response\";\n    let stock;\n    if (kp in baseline) {\n      stock = baseline[kp];\n    } else {\n      try { stock = anim.valueForKeyPath_(kp); }\n      catch (e) { continue; }                 // key not present on this build\n      if (typeof stock !== \"number\" || !(stock > 0)) continue;\n      baseline[kp] = stock;\n    }\n    try { anim.setValue_forKeyPath_(stock / speed, kp); } catch (e) {}\n  }\n}\n\nfunction apply() {\n  const anim = animSettings();\n  if (!anim) return;\n  const on = active && !!pref(\"enabled\");\n  const open = on ? clamp(pref(\"openSpeed\")) : 1.0;\n  const close = on ? clamp(pref(\"closeSpeed\")) : 1.0;\n  const home = on && !!pref(\"syncHome\") ? (open + close) * 0.5 : 1.0;\n  scaleGroup(anim, OPEN, open);\n  scaleGroup(anim, CLOSE, close);\n  scaleGroup(anim, HOME, home);\n  log(\"applied open=\" + open.toFixed(2) + \" close=\" + close.toFixed(2) + \" home=\" + home.toFixed(2) +\n      \" (\" + Object.keys(baseline).length + \" keys)\");\n}\n\nlet active = true;\napply();\nonPrefs(apply);\nonSwitch(state => { active = state; apply(); });\n",
+  "iconData": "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"
+}
