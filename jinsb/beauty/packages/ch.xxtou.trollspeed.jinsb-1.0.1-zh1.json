@@ -1,0 +1,123 @@
+{
+ "id": "ch.xxtou.trollspeed.jinsb",
+ "name": "状态栏网速 · TrollSpeed",
+ "version": "1.0.1-zh1",
+ "author": "TrollSpeed Jinsb port（汉化：TrollStoreX，007over补译）",
+ "description": "在 SpringBoard 状态栏显示上传/下载网速的悬浮窗，灵感来自 Lessica 的 TrollSpeed。（汉化版）",
+ "section": "01 状态栏与灵动岛",
+ "prefs": [
+  {
+   "key": "incomingOnly",
+   "title": "仅显示下载",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "bitsPerSecond",
+   "title": "用比特（b/s）代替字节（B/s）",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "arrowPrefixes",
+   "title": "用 ↑ ↓ 箭头代替 ▲ ▼",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "largeFont",
+   "title": "大字体",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "invertedAppearance",
+   "title": "浅色底 / 深色字",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "followLandscape",
+   "title": "横屏时显示",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "alignment",
+   "title": "对齐（0 左 / 1 中 / 2 右）",
+   "kind": "slider",
+   "default": 1,
+   "min": 0,
+   "max": 2,
+   "step": 1
+  },
+  {
+   "key": "useCustomFontSize",
+   "title": "使用自定义字号",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "fontSize",
+   "title": "自定义字号",
+   "kind": "slider",
+   "default": 9,
+   "min": 8,
+   "max": 12,
+   "step": 0.5
+  },
+  {
+   "key": "offsetX",
+   "title": "水平偏移",
+   "kind": "slider",
+   "default": 0,
+   "min": -100,
+   "max": 100,
+   "step": 1
+  },
+  {
+   "key": "offsetY",
+   "title": "垂直偏移",
+   "kind": "slider",
+   "default": 0,
+   "min": -50,
+   "max": 100,
+   "step": 1
+  },
+  {
+   "key": "updateInterval",
+   "title": "刷新间隔（秒）",
+   "kind": "slider",
+   "default": 1,
+   "min": 0.5,
+   "max": 2,
+   "step": 0.5
+  },
+  {
+   "key": "compactBox",
+   "title": "紧凑悬浮框",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "textScale",
+   "title": "文字缩放",
+   "kind": "slider",
+   "default": 0.9,
+   "min": 0.7,
+   "max": 1.2,
+   "step": 0.05
+  },
+  {
+   "key": "boxOpacity",
+   "title": "黑色底框不透明度",
+   "kind": "slider",
+   "default": 0.42,
+   "min": 0.15,
+   "max": 0.8,
+   "step": 0.05
+  }
+ ],
+ "script": "/*\n * TrollSpeed for Jinsb — source-template implementation.\n *\n * Runtime: Jinsb's documented SpringBoard JavaScript source API.\n * Network counters: traffic() -> [receivedBytes, sentBytes].\n * UI: adds a non-interactive UILabel inside the active status-bar window.\n *\n * This is an experimental first port. It intentionally does not implement\n * TrollSpeed's native FPS sampler, draggable/touch focus mode, or screenshot-\n * exclusion container because those depend on native APIs not exposed by the\n * documented source-template interface.\n */\n(function () {\n  \"use strict\";\n\n  const OVERLAY_TAG = 1414677315; // 'TSPD'\n  const LABEL_TAG = 1414677316;\n  const BAR_CLASSES = [\"UIStatusBar\", \"_UIStatusBar\", \"UIStatusBar_Modern\"];\n  const WINDOW_CLASSES = [\"UIStatusBarWindow\", \"_UIStatusBarWindow\", \"SBStatusBarWindow\"];\n\n  let enabled = true;\n  let timerStop = null;\n  let previousTraffic = null;\n  let previousTime = 0;\n  let hostWindow = null;\n  let pillView = null;\n  let speedLabel = null;\n  let missingHostLogged = false;\n  let config = {};\n\n  function readConfig() {\n    config = {\n      incomingOnly: !!pref(\"incomingOnly\"),\n      bitsPerSecond: !!pref(\"bitsPerSecond\"),\n      arrowPrefixes: !!pref(\"arrowPrefixes\"),\n      largeFont: !!pref(\"largeFont\"),\n      invertedAppearance: !!pref(\"invertedAppearance\"),\n      followLandscape: !!pref(\"followLandscape\"),\n      alignment: clampNumber(pref(\"alignment\"), 0, 2, 1),\n      useCustomFontSize: !!pref(\"useCustomFontSize\"),\n      fontSize: clampNumber(pref(\"fontSize\"), 8, 12, 9),\n      offsetX: clampNumber(pref(\"offsetX\"), -100, 100, 0),\n      offsetY: clampNumber(pref(\"offsetY\"), -50, 100, 0),\n      updateInterval: clampNumber(pref(\"updateInterval\"), 0.5, 2, 1),\n      compactBox: pref(\"compactBox\") !== false,\n      textScale: clampNumber(pref(\"textScale\"), 0.7, 1.2, 0.9),\n      boxOpacity: clampNumber(pref(\"boxOpacity\"), 0.15, 0.8, 0.42)\n    };\n  }\n\n  function clampNumber(value, min, max, fallback) {\n    const n = Number(value);\n    if (!Number.isFinite(n)) return fallback;\n    return Math.max(min, Math.min(max, n));\n  }\n\n  function firstObject(collection) {\n    if (!collection) return null;\n    try {\n      if (typeof collection.length === \"number\") return collection.length ? collection[0] : null;\n      const count = collection.count();\n      return count > 0 ? collection.objectAtIndex_(0) : null;\n    } catch (_) {\n      return null;\n    }\n  }\n\n  function firstViewOf(classes) {\n    for (let i = 0; i < classes.length; i++) {\n      try {\n        const found = firstObject(views(classes[i]));\n        if (found) return { view: found, className: classes[i] };\n      } catch (_) {}\n    }\n    return null;\n  }\n\n  function getStatusBarContext() {\n    const status = firstViewOf(BAR_CLASSES);\n    if (status) {\n      try {\n        const win = status.view.window();\n        if (win) return { window: win, statusBar: status.view, statusBarClass: status.className };\n      } catch (_) {}\n    }\n\n    const window = firstViewOf(WINDOW_CLASSES);\n    if (window) return { window: window.view, statusBar: null, statusBarClass: null };\n    return null;\n  }\n\n  function rectArray(value) {\n    if (!value) return null;\n    try {\n      if (typeof value.length === \"number\" && value.length >= 4) {\n        return [Number(value[0]), Number(value[1]), Number(value[2]), Number(value[3])];\n      }\n    } catch (_) {}\n    return null;\n  }\n\n  function getStatusBarRect(context, windowBounds) {\n    if (context.statusBar) {\n      try {\n        const localBounds = context.statusBar.bounds();\n        const converted = context.statusBar.convertRect_toView_(localBounds, context.window);\n        const r = rectArray(converted);\n        if (r && r[3] > 0) return r;\n      } catch (_) {}\n      try {\n        const r = rectArray(context.statusBar.frame());\n        if (r && r[3] > 0) return r;\n      } catch (_) {}\n    }\n    // Fallback for builds where Jinsb exposes the status-bar window but not\n    // the status-bar view. Safe-area height varies by device; 54 pt is a\n    // conservative starting point and must be checked on the target device.\n    return [0, 0, windowBounds[2], Math.min(54, windowBounds[3])];\n  }\n\n  function makeOverlay(window) {\n    try {\n      let pill = window.viewWithTag_(OVERLAY_TAG);\n      if (!pill) {\n        pill = cls(\"UIView\").alloc().initWithFrame_([0, 0, 1, 1]);\n        pill.setTag_(OVERLAY_TAG);\n        pill.setUserInteractionEnabled_(false);\n        pill.setClipsToBounds_(true);\n        window.addSubview_(pill);\n      }\n\n      let label = pill.viewWithTag_(LABEL_TAG);\n      if (!label) {\n        label = cls(\"UILabel\").alloc().initWithFrame_([0, 0, 1, 1]);\n        label.setTag_(LABEL_TAG);\n        label.setBackgroundColor_(cls(\"UIColor\").clearColor());\n        label.setTextAlignment_(1);\n        label.setNumberOfLines_(2);\n        label.setAdjustsFontSizeToFitWidth_(true);\n        label.setMinimumScaleFactor_(0.7);\n        pill.addSubview_(label);\n      }\n\n      return { pill: pill, label: label };\n    } catch (e) {\n      log(\"TrollSpeed：无法创建状态栏悬浮窗：\" + String(e));\n      return null;\n    }\n  }\n\n  function formatRate(bytesPerSecond) {\n    if (config.bitsPerSecond) {\n      const bits = Math.max(0, bytesPerSecond * 8);\n      if (bits < 1000) return \"0 b/s\";\n      if (bits < 1000000) return Math.round(bits / 1000) + \" Kb/s\";\n      if (bits < 1000000000) return (bits / 1000000).toFixed(2) + \" Mb/s\";\n      return (bits / 1000000000).toFixed(2) + \" Gb/s\";\n    }\n\n    const value = Math.max(0, bytesPerSecond);\n    if (value < 1024) return \"0 KB/s\";\n    if (value < 1024 * 1024) return Math.round(value / 1024) + \" KB/s\";\n    if (value < 1024 * 1024 * 1024) return (value / (1024 * 1024)).toFixed(2) + \" MB/s\";\n    return (value / (1024 * 1024 * 1024)).toFixed(2) + \" GB/s\";\n  }\n\n  function buildText(uploadRate, downloadRate) {\n    const upPrefix = config.arrowPrefixes ? \"↑\" : \"▲\";\n    const downPrefix = config.arrowPrefixes ? \"↓\" : \"▼\";\n    const download = downPrefix + \" \" + formatRate(downloadRate);\n    if (config.incomingOnly) return download;\n\n    const upload = upPrefix + \" \" + formatRate(uploadRate);\n    if (config.alignment === 1) return download + \"    \" + upload;\n    return upload + \"\\n\" + download;\n  }\n\n  function applyStyle(text) {\n    if (!pillView || !speedLabel) return;\n    const size = config.useCustomFontSize ? config.fontSize : (config.largeFont ? 10 : 9);\n    const UIColor = cls(\"UIColor\");\n    const UIFont = cls(\"UIFont\");\n\n    speedLabel.setText_(text);\n    speedLabel.setTextColor_(config.invertedAppearance ? UIColor.blackColor() : UIColor.whiteColor());\n    speedLabel.setTextAlignment_(config.alignment === 0 ? 0 : (config.alignment === 2 ? 2 : 1));\n\n    let font = null;\n    try { font = UIFont.monospacedDigitSystemFontOfSize_weight_(size, 0); } catch (_) {}\n    if (!font) font = UIFont.systemFontOfSize_(size);\n    speedLabel.setFont_(font);\n\n    pillView.setBackgroundColor_(config.invertedAppearance\n      ? UIColor.colorWithWhite_alpha_(1, 0.88)\n      : UIColor.colorWithWhite_alpha_(0, config.boxOpacity));\n    pillView.setAlpha_(config.invertedAppearance ? 0.96 : 0.86);\n    try { pillView.layer().setCornerRadius_(config.largeFont ? 5 : 4.5); } catch (_) {}\n  }\n\n  function layoutOverlay(context) {\n    const bounds = rectArray(context.window.bounds());\n    if (!bounds || bounds[2] <= 0 || bounds[3] <= 0) return false;\n\n    const landscape = bounds[2] > bounds[3];\n    if (landscape && !config.followLandscape) {\n      pillView.setHidden_(true);\n      return true;\n    }\n\n    const statusRect = getStatusBarRect(context, bounds);\n    const twoLines = !config.incomingOnly && config.alignment !== 1;\n    const size = (config.useCustomFontSize ? config.fontSize : (config.largeFont ? 10 : 9)) * config.textScale;\n    const text = speedLabel.text() || \"\";\n    const longestLine = String(text).split(\"\\n\").reduce((a, b) => Math.max(a, b.length), 0);\n    const horizontalPad = config.compactBox ? 12 : 20;\n    const minimumWidth = config.compactBox ? (config.incomingOnly ? 58 : 92) : 94;\n    const width = Math.min(bounds[2] - 8, Math.max(minimumWidth, longestLine * size * 0.56 + horizontalPad));\n    const height = twoLines\n      ? Math.max(config.compactBox ? 24 : 28, size * 2 + (config.compactBox ? 7 : 12))\n      : Math.max(config.compactBox ? 18 : 19, size + (config.compactBox ? 7 : 10));\n\n    let x = 8;\n    if (config.alignment === 1) x = (bounds[2] - width) / 2;\n    if (config.alignment === 2) x = bounds[2] - width - 8;\n    x += config.offsetX;\n    x = Math.max(0, Math.min(bounds[2] - width, x));\n\n    let y = statusRect[1] + statusRect[3] + 1 + config.offsetY;\n    y = Math.max(0, Math.min(bounds[3] - height, y));\n\n    pillView.setFrame_([x, y, width, height]);\n    const inset = config.compactBox ? 3 : 6;\n    speedLabel.setFrame_([inset, 0, Math.max(1, width - inset * 2), Math.max(1, height)]);\n    pillView.setHidden_(false);\n    return true;\n  }\n\n  function update() {\n    if (!enabled) return;\n    try {\n      const context = getStatusBarContext();\n      if (!context) {\n        if (!missingHostLogged) {\n          log(\"TrollSpeed：未找到已知的 UIStatusBar / UIStatusBarWindow，请核对本 iOS 版本的类名。\");\n          missingHostLogged = true;\n        }\n        return;\n      }\n      missingHostLogged = false;\n\n      if (hostWindow !== context.window || !pillView || !speedLabel) {\n        hostWindow = context.window;\n        const created = makeOverlay(hostWindow);\n        if (!created) return;\n        pillView = created.pill;\n        speedLabel = created.label;\n      }\n\n      const counters = traffic();\n      if (!counters || counters.length < 2) {\n        log(\"TrollSpeed：traffic() 未返回 [接收, 发送]。\");\n        return;\n      }\n\n      const now = new Date().getTime();\n      const rx = Math.max(0, Number(counters[0]) || 0);\n      const tx = Math.max(0, Number(counters[1]) || 0);\n      let downloadRate = 0;\n      let uploadRate = 0;\n\n      if (previousTraffic !== null && previousTime > 0) {\n        const elapsed = Math.max(0.1, (now - previousTime) / 1000);\n        downloadRate = Math.max(0, rx - previousTraffic[0]) / elapsed;\n        uploadRate = Math.max(0, tx - previousTraffic[1]) / elapsed;\n      }\n\n      previousTraffic = [rx, tx];\n      previousTime = now;\n      const text = buildText(uploadRate, downloadRate);\n      applyStyle(text);\n      layoutOverlay(context);\n    } catch (e) {\n      log(\"TrollSpeed：更新失败：\" + String(e));\n    }\n  }\n\n  function stopTimer() {\n    if (timerStop) {\n      try { timerStop(); } catch (_) {}\n      timerStop = null;\n    }\n  }\n\n  function startTimer() {\n    stopTimer();\n    previousTraffic = null;\n    previousTime = 0;\n    update();\n    timerStop = every(config.updateInterval, update);\n  }\n\n  readConfig();\n  startTimer();\n\n  onPrefs(function () {\n    readConfig();\n    startTimer();\n  });\n\n  onSwitch(function (on) {\n    enabled = !!on;\n    if (enabled) {\n      startTimer();\n    } else {\n      stopTimer();\n      if (pillView) pillView.setHidden_(true);\n    }\n  });\n\n  log(\"TrollSpeed（jinsb 版）已加载 — 实验性移植 v0.1.0\");\n})();\n\n",
+ "iconData": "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"
+}

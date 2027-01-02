@@ -1,0 +1,10 @@
+{
+ "id": "com.plove.nopagedots",
+ "name": "隐藏页面圆点",
+ "version": "1.0",
+ "author": "plove（基于 34306 的 NoPageDots）",
+ "description": "隐藏主屏幕底部的页面指示圆点。",
+ "section": "主屏幕",
+ "prefs": [],
+ "script": "// NoPageDots\nfunction apply(hide) {\n  for (const dots of views(\"SBIconListPageControl\")) {\n    whenGone(dots, \"setHidden:\", 0);\n    if (dots.isHidden() !== hide) dots.setHidden_(hide);\n  }\n}\nlet on = true;\napply(on);\nonSwitch(state => { on = state; apply(on); });\nevery(5, () => apply(on));\n"
+}

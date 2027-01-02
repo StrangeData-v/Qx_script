@@ -1,0 +1,24 @@
+{
+ "id": "com.plove.labelfade",
+ "name": "图标名称淡化",
+ "version": "1.0",
+ "author": "plove（基于 34306 的 LabelFade）",
+ "description": "调节主屏幕图标下方名称的透明度，可以完全隐藏。",
+ "section": "主屏幕",
+ "prefs": [
+  {
+   "key": "opacity",
+   "title": "名称不透明度（%）",
+   "kind": "slider",
+   "default": 0,
+   "min": 0,
+   "max": 100,
+   "step": 5
+  },
+  {
+   "kind": "note",
+   "title": "调到 0 就完全隐藏名称。"
+  }
+ ],
+ "script": "// LabelFade - every label opacity SpringBoard sets is scaled by the setting.\nfunction targetScale() {\n  const raw = pref(\"opacity\");\n  const pct = raw == null || raw === \"\" ? 100 : Number(raw);\n  return Number.isFinite(pct) ? Math.min(100, Math.max(0, pct)) / 100 : 1;\n}\n\nhook(\"SBIconView\", \"setIconLabelAlpha:\", (self, orig, alpha) => {\n  orig(alpha * targetScale());\n});\n\n// The icons that are on screen already: set their opacity again (it passes through the hook above; with the\n// tweak switched off the hook passes the value on unchanged, so this also puts the labels back).\nfunction refresh() {\n  for (const icon of views(\"SBIconView\")) icon.setIconLabelAlpha_(1);\n}\nrefresh();\nonPrefs(refresh);\nonSwitch(refresh);\n"
+}

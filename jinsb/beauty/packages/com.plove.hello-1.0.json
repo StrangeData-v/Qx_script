@@ -1,0 +1,47 @@
+{
+ "id": "com.plove.hello",
+ "name": "你好世界（示例）",
+ "version": "1.0",
+ "author": "plove",
+ "description": "示例插件：演示开关、滑杆、文本和选项设置，日志里能看到效果。",
+ "section": "示例",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "启用淡化",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "amount",
+   "title": "淡化程度",
+   "kind": "slider",
+   "default": 50,
+   "min": 0,
+   "max": 100,
+   "step": 1
+  },
+  {
+   "key": "text",
+   "title": "日志文字",
+   "kind": "text",
+   "default": "你好"
+  },
+  {
+   "key": "mode",
+   "title": "模式",
+   "kind": "choice",
+   "default": "一",
+   "options": [
+    "一",
+    "二",
+    "三"
+   ]
+  },
+  {
+   "kind": "note",
+   "title": "这是给你照着改的模板插件。"
+  }
+ ],
+ "script": "// Hello - a starting point. The script runs once when the tweak starts; what it sets up stays.\nlog(\"hello from\", device.model, \"on iOS\", device.system);\n\n// A class of SpringBoard, a class method, a property, a struct (a flat array of numbers).\nconst screen = cls(\"UIScreen\").mainScreen();\nlog(\"screen\", screen.bounds());                         // [x, y, width, height]\n\n// The views of a class that are on screen now.\nfor (const dock of views(\"SBFloatingDockPlatterView\")) log(\"dock at\", dock.frame());\n\n// A hook: (self, orig, ...arguments). orig() calls the original with the same arguments, orig(a, b) with others.\n// A hooked method must be one SpringBoard calls on its main thread.\nhook(\"SBIconView\", \"setIconLabelAlpha:\", (self, orig, alpha) => {\n  orig(pref(\"enabled\") ? alpha * Number(pref(\"amount\")) / 100 : alpha);\n});\n\n// Settings changed in the app, the tweak's switch, timers.\nonPrefs(() => log(\"settings changed:\", pref(\"text\"), pref(\"mode\")));\nonSwitch(on => log(\"switched\", on ? \"on\" : \"off\"));\nafter(2, () => log(\"two seconds later\"));\n"
+}

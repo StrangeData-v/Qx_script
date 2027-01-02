@@ -1,0 +1,29 @@
+{
+ "id": "cn.yy.ipadlogin",
+ "name": "WeChat iPad + 120fps\nWeChat iPad 120fps · 平板登录",
+ "version": "3.1",
+ "author": "YY",
+ "description": "Tác giả: YY — ⚠️ Lưu ý · Giả lập chế độ iPad của WeChat để đăng nhập bằng QR. (cùng loại 120Hz — chọn 1 trong 7)\n🇬🇧 EN: ⚠️ Note · Spoofs WeChat iPad mode so you can log in by QR code. (same 120Hz family — pick 1 of 7)\n🇨🇳 ZH: ⚠️注意 · 微信 iPad 模式扫码登录伪装。（同类「120Hz 高刷」7 选 1，勿同时启用）",
+ "section": "Ứng dụng",
+ "app": "com.tencent.xin",
+ "prefs": [
+  {
+   "key": "enabled",
+   "title": "iPad模式",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "model",
+   "title": "迷彩图案",
+   "kind": "text",
+   "default": "iPad"
+  },
+  {
+   "key": "note",
+   "kind": "note",
+   "title": "使用方法：首先退出微信，在“应用”中选择“微信”jinsb进行注入，然后打开微信，就会出现扫码登录。使用其他登录微信的设备扫码。登录状态内容不会转换。如果设备被伪装，则存在帐户被封禁的风险。二维码扫描界面不变，日志【JS cn.yy.ipadlogin】发送给作者。"
+  }
+ ],
+ "script": "\n// 微信 iPad 模式登录 3.0 —— uu，照黄白助手拆解改\n// 黄白核心：isiPad/isiPadUniversal/isiPhone/deviceType/HeadDeviceType/deviceXml/isBakDeviceOrPad\n// 类名推断 DeviceInfo（微信有 +[DeviceInfo isiPhoneDuo]），多候选类逐个试，日志报命中。\nconst state={enabled:true,model:\"iPad\"};\nfunction flag(k,def){const v=pref(k);if(v===undefined||v===null)return !!def;return !(v===0||v===false||v===\"0\"||v===\"false\");}\nfunction readCfg(){state.enabled=flag(\"enabled\",true);const m=pref(\"model\");state.model=(m===undefined||m===null||String(m)===\"\")?\"iPad\":String(m);}\nfunction safe(fn,def){try{const v=fn();return(v===undefined||v===null)?def:v;}catch(e){return def;}}\nfunction install(){\n readCfg(); let n=0; const hits=[];\n const A=(c,s,v)=>{try{const t=always(c,s,v);if(t){n++;hits.push(c+\".\"+s+\"=\"+v);}}catch(e){}};\n const H=(c,s,f)=>{try{if(hook(c,s,f)){n++;hits.push(c+\".\"+s);}}catch(e){}};\n // UIDevice 全线程\n // 3.1 不改 UIDevice，保留 Duo 120帧\n // 微信内部判定：候选类 × 类方法/实例方法\n const classes=[\"DeviceInfo\",\"MMDeviceInfo\",\"WCDeviceInfo\",\"CUtility\",\"MMUtility\",\"WXDeviceInfo\",\"WeChatDeviceInfo\"];\n for(const c of classes){\n   if(!safe(()=>cls(c),null)){log(\"类 \"+c+\" 无\");continue;}\n   log(\"类 \"+c+\" 存在，方法表: \"+String(safe(()=>cls(c)._shortMethodDescription(),\"\")).slice(0,500));\n   for(const pre of [\"+\",\"\"]){\n     A(pre+c,\"isiPad\",1); A(pre+c,\"isiPadUniversal\",1); A(pre+c,\"isiPhone\",0);\n     A(pre+c,\"isBakDeviceOrPad\",1); A(pre+c,\"isiPhoneDuo\",1);\n     H(pre+c,\"deviceType\",(s,o)=>state.enabled?13:o());\n     H(pre+c,\"HeadDeviceType\",(s,o)=>state.enabled?13:o());\n     H(pre+c,\"deviceXml\",(s,o)=>{const x=o();if(!state.enabled||typeof x!==\"string\")return x;log(\"deviceXml 原文: \"+x.slice(0,300));return x.replace(/iPhone/g,\"iPad\");});\n   }\n }\n log(\"iPad3.0 命中钩子 \"+n+\": \"+hits.join(\", \"));\n log(\"未登录打开微信看是否扫码；没变把上面日志全发回。\");\n}\nonPrefs(()=>readCfg());\ninstall();\n"
+}

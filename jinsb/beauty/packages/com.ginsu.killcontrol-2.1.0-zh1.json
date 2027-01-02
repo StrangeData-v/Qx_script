@@ -1,0 +1,148 @@
+{
+ "id": "com.ginsu.killcontrol",
+ "name": "一键关闭后台 · KillControl",
+ "version": "2.1.0-zh1",
+ "author": "Ginsu · 007over汉化",
+ "description": "⚠️注意 · 在应用切换器中下滑卡片一键关闭全部后台应用（可先询问确认），长按卡片加入白名单保护；也可在锁屏后自动清理全部或所选应用（可设宽限期），或在打开某应用时关闭/后台打开其他应用。（同类「一键关闭全部」勿同时启用）",
+ "section": "04 程序坞与多任务",
+ "prefs": [
+  {
+   "key": "swipeDown",
+   "title": "下滑一键关闭全部",
+   "kind": "choice",
+   "default": "开启",
+   "options": [
+    "关闭",
+    "开启",
+    "先询问"
+   ]
+  },
+  {
+   "key": "whitelist",
+   "title": "白名单应用",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "whitelistGesture",
+   "title": "长按卡片加入白名单",
+   "kind": "choice",
+   "default": "单指",
+   "options": [
+    "关闭",
+    "单指",
+    "双指"
+   ]
+  },
+  {
+   "key": "excludeMediaApps",
+   "title": "保护正在播放的应用",
+   "kind": "switch",
+   "default": true
+  },
+  {
+   "key": "preventSwipe",
+   "title": "阻止上滑关闭受保护应用",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "killAfterLockApps",
+   "title": "锁屏后关闭",
+   "kind": "choice",
+   "default": "关闭",
+   "options": [
+    "关闭",
+    "全部应用",
+    "所选应用"
+   ]
+  },
+  {
+   "key": "onlyKillTheseWhenLocked",
+   "title": "所选应用",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "killAfterForcedlLock",
+   "title": "仅按锁屏键锁定时",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "gracePeriodUnit",
+   "title": "宽限期",
+   "kind": "choice",
+   "default": "关闭",
+   "options": [
+    "关闭",
+    "秒",
+    "分钟",
+    "小时"
+   ]
+  },
+  {
+   "key": "killLockGracePeriod",
+   "title": "宽限期时长",
+   "kind": "slider",
+   "default": 10,
+   "min": 1,
+   "max": 100,
+   "step": 1
+  },
+  {
+   "key": "killOnAppLaunch",
+   "title": "打开应用时关闭（规则开关）",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "whenThisAppOpensOne",
+   "title": "当这个应用打开时",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "killTheseAppsOne",
+   "title": "关闭这些应用",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "openOnAppLaunch",
+   "title": "打开应用时打开（规则开关）",
+   "kind": "switch",
+   "default": false
+  },
+  {
+   "key": "whenThisAppOpensTwo",
+   "title": "当这个应用打开时",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "key": "openTheseAppsTwo",
+   "title": "打开这些应用",
+   "kind": "text",
+   "default": ""
+  },
+  {
+   "kind": "note",
+   "title": "选择应用\n填写主屏幕上显示的名称或 Bundle ID，用逗号分隔：Safari, com.apple.Music。\n"
+  },
+  {
+   "kind": "note",
+   "title": "白名单\n受保护应用不会被关闭。在应用切换器中，白名单应用名称旁有锁图标，正在播放的应用有音符图标。长按卡片加入白名单的应用不会列在这里，再长按一次可移除。\n"
+  },
+  {
+   "kind": "note",
+   "title": "锁屏后关闭\n所选应用即使在白名单中也会被关闭。「仅按锁屏键锁定时」开启后，设备自动锁定时不会关闭应用。解锁会取消宽限期。\n"
+  },
+  {
+   "kind": "note",
+   "title": "JINSB\n「先询问」和长按卡片仅在开启「Stay without jinsb」时可用。未开启时，「先询问」不会关闭任何应用。jinsb 本身永不关闭。"
+  }
+ ],
+ "iconData": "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",
+ "script": "// 汉化：choice 中文新值映射回原值，旧值直通（双值兼容）\ntry{var __zhO=pref;pref=function(k){var v=__zhO.apply(null,arguments);var m={\"swipeDown\": {\"关闭\": \"Off\", \"开启\": \"On\", \"先询问\": \"Ask first\"}, \"whitelistGesture\": {\"关闭\": \"Off\", \"单指\": \"One finger\", \"双指\": \"Two fingers\"}, \"killAfterLockApps\": {\"关闭\": \"Off\", \"全部应用\": \"All apps\", \"所选应用\": \"Chosen apps\"}, \"gracePeriodUnit\": {\"关闭\": \"Off\", \"秒\": \"Seconds\", \"分钟\": \"Minutes\", \"小时\": \"Hours\"}};return (m[k]&&m[k][v]!==undefined)?m[k][v]:v;};}catch(e){}\n// KillControl for jinsb (iOS 27): a port of the native tweak in ../../../KillControl.\n//\n// Holding a card to whitelist it, and \"Ask first\", need newClass() and callback(). jinsb has them only where a\n// script lives in SpringBoard (\"Stay without jinsb\"), so both are checked for before use.\n\nconst resident = typeof newClass === \"function\" && typeof callback === \"function\";\n\nlet enabled = true;\n\n// MARK: - Settings\n\nlet appNames = null;\n\n/// Finds an app's bundle ID by its name. jinsb has no app picker, and names are easier to type.\nfunction identifierNamed(name) {\n  if (!appNames) {\n    appNames = new Map();\n    for (const app of cls(\"SBApplicationController\").sharedInstance().allApplications() || []) {\n      const key = String(app.displayName() || \"\").toLowerCase();\n      if (key && !appNames.has(key)) appNames.set(key, app.bundleIdentifier());\n    }\n  }\n  return appNames.get(name.toLowerCase());\n}\n\n/// The bundle IDs in a text setting, which holds names or bundle IDs separated by commas.\nfunction appsIn(key) {\n  return String(pref(key) || \"\").split(/[,，、\\n]/).map((entry) => entry.trim()).filter(Boolean).map((entry) => {\n    // Going through every app is slow, so it's skipped for what can only be a bundle ID.\n    if (/^[\\w-]+(\\.[\\w-]+){2,}$/.test(entry)) return entry;\n    return identifierNamed(entry) || entry;\n  });\n}\n\n// MARK: - Whitelist\n\n// A script in SpringBoard can't change its own settings, so the whitelist is saved here, with the setting it was\n// last matched to.\nconst WHITELIST_KEY = \"KillControlJinsbWhitelist\";\n\nlet whitelist = new Set();\nlet whitelistSetting = [];\n\nconst defaults = () => cls(\"NSUserDefaults\").standardUserDefaults();\n\nfunction saveWhitelist() {\n  const saved = JSON.stringify({ setting: whitelistSetting, apps: [...whitelist].sort() });\n  if (saved !== defaults().stringForKey_(WHITELIST_KEY)) defaults().setObject_forKey_(saved, WHITELIST_KEY);\n}\n\n/// Applies what was added to or removed from the setting, and keeps apps whitelisted by holding their card.\nfunction loadWhitelist() {\n  const saved = JSON.parse(defaults().stringForKey_(WHITELIST_KEY) || '{\"setting\":[],\"apps\":[]}');\n  whitelistSetting = appsIn(\"whitelist\");\n  const removed = saved.setting.filter((app) => !whitelistSetting.includes(app));\n  const added = whitelistSetting.filter((app) => !saved.setting.includes(app));\n  whitelist = new Set([...saved.apps.filter((app) => !removed.includes(app)), ...added]);\n  saveWhitelist();\n}\n\nfunction toggleWhitelisted(identifier) {\n  // Its badge is for the music, so a change to the whitelist wouldn't show.\n  if (protection(identifier) === \"nowPlaying\") return;\n  if (!whitelist.delete(identifier)) whitelist.add(identifier);\n  saveWhitelist();\n  refreshBadges();\n  haptic();\n}\n\n// MARK: - SpringBoard\n\nconst switcher = () => cls(\"SBMainSwitcherControllerCoordinator\").sharedInstanceIfExists();\nconst identifiersIn = (layout) => (layout.allItems() || []).map((item) => item.bundleIdentifier()).filter(Boolean);\nconst haptic = () => cls(\"UIImpactFeedbackGenerator\").alloc().initWithStyle_(1).impactOccurred();\n\n/// Why an app shouldn't be killed: \"nowPlaying\", \"whitelisted\" or null.\nfunction protection(identifier) {\n  if (pref(\"excludeMediaApps\")) {\n    const media = cls(\"SBMediaController\").sharedInstance();\n    const playing = media && media.nowPlayingApplication();\n    if (playing && playing.bundleIdentifier() === identifier && !media.isPaused()) return \"nowPlaying\";\n  }\n  return whitelist.has(identifier) ? \"whitelisted\" : null;\n}\n\n// MARK: - Killing\n\n// Closing jinsb can take other tweaks with it, so it's always left open.\nconst ALWAYS_OPEN = /jinsb/i;\n\n/// Kills the apps in the switcher, except for protected ones. `only` limits it to those apps.\n/// `ignoresWhitelist` kills whitelisted apps too; an app that's playing is still left alone.\nfunction killApps({ only = null, ignoresWhitelist = false } = {}) {\n  const apps = switcher();\n  if (!apps) return;\n\n  for (const layout of apps.recentAppLayouts() || []) {\n    const identifiers = identifiersIn(layout);\n    if (only && !identifiers.some((identifier) => only.includes(identifier))) continue;\n\n    const isProtected = identifiers.some((identifier) => {\n      if (ALWAYS_OPEN.test(identifier)) return true;\n      const why = protection(identifier);\n      return why === \"nowPlaying\" || (why === \"whitelisted\" && !ignoresWhitelist);\n    });\n    if (!isProtected) apps._removeAppLayout_forReason_(layout, 0);\n  }\n}\n\nfunction killAll() {\n  haptic();\n  killApps();\n}\n\n// MARK: - Swipe down to kill all\n\n// How far down to swipe. Swiping up to kill a single app goes from 0 to 1.\nconst THRESHOLD = -0.2;\n\n// Made once, as jinsb never lets go of a callback.\nconst killHandler = resident ? callback(killAll) : null;\n\n// So that a single swipe only counts once.\nlet hasTriggered = false;\n\nfunction confirmKillAll(presenter) {\n  // Without a way to ask, nothing is killed.\n  if (!resident) return log('未开启「Stay without jinsb」时无法先询问再关闭。');\n\n  const alert = cls(\"UIAlertController\").alertControllerWithTitle_message_preferredStyle_(\n    \"KillControl\", \"确定要关闭全部应用吗？\", 1);\n  alert.addAction_(cls(\"UIAlertAction\").actionWithTitle_style_handler_(\"关闭全部\", 2, killHandler));\n  alert.addAction_(cls(\"UIAlertAction\").actionWithTitle_style_handler_(\"取消\", 1, null));\n  presenter.presentViewController_animated_completion_(alert, true, null);\n}\n\nhook(\"SBFluidSwitcherViewController\",\n  \"scrollViewKillingProgressUpdated:translation:isDragging:decelerationTargetProgress:forContainer:\",\n  (self, orig, progress, translation, isDragging) => {\n    orig();\n    // This runs for every frame of a drag, so it leaves as early as it can.\n    if (!isDragging) {\n      hasTriggered = false;\n      return;\n    }\n    if (progress > THRESHOLD || hasTriggered) return;\n    const action = pref(\"swipeDown\");\n    if (action === \"Off\") return;\n    hasTriggered = true;\n    // Outside the scroll callback, as it takes a moment.\n    after(0, () => (action === \"Ask first\" ? confirmKillAll(self) : killAll()));\n  });\n\n// MARK: - Badges\n\nconst BADGE_PREFIX = \"killcontrol|\";\n\nconst addressOf = (object) => (String(object).match(/0x[0-9a-f]+/) || [\"\"])[0];\nconst isBadge = (view) => String(view.accessibilityIdentifier() || \"\").startsWith(BADGE_PREFIX);\n\n/// Puts an icon after the name of each protected app. It changes nothing when the badges are already right,\n/// as adding a view makes the header lay out again.\nfunction layoutBadges(header) {\n  const subviews = header.subviews() || [];\n  const wanted = new Map();\n\n  if (enabled) {\n    const labelClass = cls(\"UILabel\");\n    const items = header.titleItems() || [];\n    for (const label of subviews.filter((view) => view.isKindOfClass_(labelClass))) {\n      const text = label.text();\n      const item = items.find((candidate) => candidate.titleText() === text);\n      const displayItem = item && item.displayItem();\n      const why = displayItem && protection(displayItem.bundleIdentifier());\n      if (!why) continue;\n      const symbol = why === \"nowPlaying\" ? \"music.note\" : \"lock.fill\";\n      wanted.set(BADGE_PREFIX + symbol + \"|\" + addressOf(label), { label, symbol });\n    }\n  }\n\n  for (const badge of subviews.filter(isBadge)) {\n    const id = badge.accessibilityIdentifier();\n    if (wanted.has(id)) {\n      badge.setAlpha_(wanted.get(id).label.alpha());\n      wanted.delete(id);\n    } else {\n      badge.removeFromSuperview();\n    }\n  }\n\n  for (const [id, { label, symbol }] of wanted) addBadge(header, label, symbol, id);\n}\n\nfunction addBadge(header, label, symbol, id) {\n  const badge = cls(\"UIImageView\").alloc().init();\n  badge.setAccessibilityIdentifier_(id);\n  badge.setImage_(cls(\"UIImage\").systemImageNamed_(symbol));\n  badge.setContentMode_(1); // Aspect fit\n  badge.setTintColor_(cls(\"UIColor\").whiteColor());\n  badge.setAlpha_(label.alpha());\n  badge.setTranslatesAutoresizingMaskIntoConstraints_(false);\n  header.addSubview_(badge);\n  cls(\"NSLayoutConstraint\").activateConstraints_([\n    badge.leadingAnchor().constraintEqualToAnchor_constant_(label.trailingAnchor(), 6),\n    badge.centerYAnchor().constraintEqualToAnchor_(label.centerYAnchor()),\n    badge.heightAnchor().constraintEqualToAnchor_multiplier_(label.heightAnchor(), 0.8),\n    badge.widthAnchor().constraintEqualToAnchor_(badge.heightAnchor()),\n  ]);\n}\n\nconst refreshBadges = () => views(\"SBFluidSwitcherItemContainerHeaderView\").forEach(layoutBadges);\n\nhook(\"SBFluidSwitcherItemContainerHeaderView\", \"layoutSubviews\", (self, orig) => {\n  orig();\n  layoutBadges(self);\n});\n\n/// The name fades out as its card moves behind another.\nhook(\"SBFluidSwitcherItemContainerHeaderView\", \"_updateTitleAlpha\", (self, orig) => {\n  orig();\n  const subviews = self.subviews() || [];\n  for (const badge of subviews.filter(isBadge)) {\n    const address = badge.accessibilityIdentifier().split(\"|\").pop();\n    const label = subviews.find((view) => addressOf(view) === address);\n    if (label) badge.setAlpha_(label.alpha());\n  }\n});\n\nfor (const selector of [\"_mediaRemoteNowPlayingApplicationIsPlayingDidChange:\", \"_setNowPlayingApplication:\"]) {\n  hook(\"SBMediaController\", selector, (self, orig) => {\n    orig();\n    after(0, refreshBadges);\n  });\n}\n\n// MARK: - Holding a card to whitelist its app\n\nconst GESTURE_CLASS = \"KillControlJinsbHold\";\nconst GESTURE_TOUCHES = { \"One finger\": 1, \"Two fingers\": 2 };\n\nif (resident) {\n  newClass(GESTURE_CLASS, \"UILongPressGestureRecognizer\", {\n    // The card's own recognisers begin as soon as it's touched, which would stop this one.\n    \"canBePreventedByGestureRecognizer:\": [\"B@:@\", () => false],\n    \"killControlHeld:\": [\"v@:@\", (self) => {\n      if (self.state() !== 1) return; // Began\n      const card = self.view();\n      const layout = card && card.appLayout();\n      const identifier = layout && identifiersIn(layout)[0];\n      if (identifier) toggleWhitelisted(identifier);\n    }],\n  });\n\n  hook(\"SBFluidSwitcherItemContainer\", \"_addPageView\", (self, orig) => {\n    orig();\n    updateGesture(self);\n  });\n}\n\n/// Adds, changes or removes a card's gesture to match the settings.\nfunction updateGesture(card) {\n  const touches = enabled && GESTURE_TOUCHES[pref(\"whitelistGesture\")];\n  const gestureClass = cls(GESTURE_CLASS);\n  let gesture = (card.gestureRecognizers() || []).find((candidate) => candidate.isKindOfClass_(gestureClass));\n  if (!touches) {\n    if (gesture) card.removeGestureRecognizer_(gesture);\n    return;\n  }\n  if (!gesture) {\n    gesture = gestureClass.alloc().init();\n    gesture.addTarget_action_(gesture, \"killControlHeld:\");\n    gesture.setMinimumPressDuration_(1);\n    card.addGestureRecognizer_(gesture);\n  }\n  gesture.setNumberOfTouchesRequired_(touches);\n}\n\n// MARK: - Blocking swipes on protected apps\n\nhook(\"SBFluidSwitcherItemContainer\", \"_scrollViewShouldPanGestureTryToBegin:\", (self, orig) => {\n  if (pref(\"preventSwipe\")) {\n    const layout = self.appLayout();\n    if (layout && identifiersIn(layout).some(protection)) return false;\n  }\n  return orig();\n});\n\n// MARK: - Kill after lock\n\nconst GRACE_UNITS = { Seconds: 1, Minutes: 60, Hours: 3600 };\n\nlet isLocked = false;\nlet lastLockButtonPress = 0;\n// The kill that's waiting for the grace period: { deadline, hasRun }.\nlet pendingKill = null;\n\nfunction killAfterLock() {\n  const chosen = pref(\"killAfterLockApps\") === \"Chosen apps\" ? appsIn(\"onlyKillTheseWhenLocked\") : null;\n  killApps({ only: chosen, ignoresWhitelist: chosen !== null });\n}\n\n/// Goes by the time of day, as timers stop while the device sleeps.\nfunction runWhenDue(kill) {\n  if (pendingKill !== kill) return;\n  const remaining = (kill.deadline - Date.now()) / 1000;\n  if (remaining > 0) {\n    after(Math.min(remaining, 2), () => runWhenDue(kill));\n    return;\n  }\n  killAfterLock();\n  if (kill.hasRun) {\n    pendingKill = null;\n  } else {\n    // iOS puts back the card of the app that was on screen as it closes, so a second pass removes that.\n    kill.hasRun = true;\n    after(2, () => runWhenDue(kill));\n  }\n}\n\nfunction didLock() {\n  if (isLocked) return;\n  isLocked = true;\n  if (pref(\"killAfterLockApps\") === \"Off\") return;\n  if (pref(\"killAfterForcedlLock\") && Date.now() - lastLockButtonPress > 2000) return;\n\n  const grace = (GRACE_UNITS[pref(\"gracePeriodUnit\")] || 0) * (Number(pref(\"killLockGracePeriod\")) || 0);\n  const kill = { deadline: Date.now() + grace * 1000, hasRun: false };\n  pendingKill = kill;\n  after(0, () => runWhenDue(kill));\n}\n\nfunction willUnlock() {\n  isLocked = false;\n  const kill = pendingKill;\n  pendingKill = null;\n  // It came due while the device slept, and unlocking was quicker than the timer.\n  if (kill && !kill.hasRun && Date.now() >= kill.deadline) killAfterLock();\n}\n\nhook(\"SBLockScreenManager\", \"_setUILocked:\", (self, orig, locked) => {\n  if (!locked) willUnlock();\n  orig();\n  if (locked) didLock();\n});\n\nhook(\"SBLockHardwareButtonActions\", \"performSinglePressAction\", (self, orig) => {\n  // Before the original, as that's what locks the device.\n  lastLockButtonPress = Date.now();\n  orig();\n});\n\n// MARK: - Rules for opening an app\n\nlet frontApplication = null;\n\n/// Opens an app without showing it, and adds it to the switcher.\nfunction openInBackground(identifier) {\n  const springBoard = cls(\"UIApplication\").sharedApplication();\n  const apps = switcher();\n  if (!apps) return;\n\n  springBoard.launchApplicationWithIdentifier_suspended_(identifier, true);\n\n  // iOS only adds a card for apps that have been on screen.\n  const layouts = apps.recentAppLayouts() || [];\n  if (layouts.some((layout) => identifiersIn(layout).includes(identifier))) return;\n  const item = cls(\"SBDisplayItem\")\n    .applicationDisplayItemWithBundleIdentifier_sceneIdentifier_(identifier, `sceneID:${identifier}-default`);\n  if (!item) return;\n  apps.addAppLayoutForDisplayItem_windowScene_completion_(item, springBoard.embeddedDisplayWindowScene(), null);\n\n  // New cards go first, but that's where the app on screen should be.\n  if (layouts.length) apps._addAppLayoutToFront_(layouts[0]);\n}\n\nfunction applyRules(opened) {\n  // Leaves out the app that just opened, in case it's in its own list.\n  const targets = (key) => appsIn(key).filter((app) => app !== opened);\n  if (pref(\"killOnAppLaunch\") && appsIn(\"whenThisAppOpensOne\")[0] === opened) {\n    killApps({ only: targets(\"killTheseAppsOne\") });\n  }\n  if (pref(\"openOnAppLaunch\") && appsIn(\"whenThisAppOpensTwo\")[0] === opened) {\n    targets(\"openTheseAppsTwo\").forEach(openInBackground);\n  }\n}\n\nhook(\"SpringBoard\", \"frontDisplayDidChange:\", (self, orig, display) => {\n  orig();\n  const identifier = display && display.isKindOfClass_(cls(\"SBApplication\")) ? display.bundleIdentifier() : null;\n  if (identifier === frontApplication) return;\n  frontApplication = identifier;\n  if (identifier) after(0, () => applyRules(identifier));\n});\n\n// MARK: - Changes\n\n/// Also when it's switched on, as jinsb doesn't mention settings that change while it's off.\nfunction refresh() {\n  appNames = null; // Apps may have been installed since.\n  loadWhitelist();\n  refreshBadges();\n  if (resident) views(\"SBFluidSwitcherItemContainer\").forEach(updateGesture);\n}\n\nonPrefs(refresh);\n\nonSwitch((on) => {\n  enabled = on;\n  isLocked = false;\n  pendingKill = null;\n  refresh();\n});\n\nrefresh();\n"
+}
